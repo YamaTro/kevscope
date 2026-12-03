@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kevscope report</title>
+<style>
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #19293a;
+        background: #f1f5f9; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 76rem; padding: 2rem 1rem 3rem; }
+header, main > section { background: #fff; border: 1px solid #cbd5e1;
+                         border-radius: .75rem; padding: 1.25rem; margin-bottom: 1rem; }
+h1, h2, h3, h4, p, figure { margin: 0; }
+h1 { font-size: 2.25rem; letter-spacing: -.04em; margin-bottom: .75rem; }
+h2 { font-size: 1.3rem; margin-bottom: .75rem; }
+h3 { font-size: 1rem; margin-bottom: .5rem; overflow-wrap: anywhere; }
+h4 { font-size: .9rem; overflow-wrap: anywhere; }
+.trace-heading { display: flex; align-items: center; gap: .65rem; margin-bottom: .5rem; }
+.trace-heading h2 { margin: 0; }
+.trace-meta { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 0; }
+.trace-meta dt { font-size: .8rem; font-weight: 650; color: #475569; }
+.trace-meta dd { margin: 0; overflow-wrap: anywhere; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.badge, .chip { display: inline-block; padding: .12rem .55rem; border-radius: 1rem;
+                font-size: .8rem; font-weight: 700; }
+.pass, .improved { background: #dcfce7; color: #166534; }
+.fail, .regressed { background: #fee2e2; color: #991b1b; }
+.unchanged { background: #e2e8f0; color: #334155; }
+.findings, .histograms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+                         gap: .75rem; }
+.finding { border: 1px solid #cbd5e1; border-left: .3rem solid; border-radius: .4rem;
+           padding: .75rem 1rem; overflow-wrap: anywhere; }
+.finding.error { border-left-color: #b91c1c; }
+.finding.warning { border-left-color: #b45309; }
+.severity, .muted { color: #475569; }
+.severity { font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+.finding.error .severity { color: #991b1b; }
+.finding.warning .severity { color: #92400e; }
+.metric { display: block; font-size: 1.65rem; margin: .2rem 0; }
+.metric, table, .trace-meta { font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+th, td { border-bottom: 1px solid #e2e8f0; padding: .5rem .6rem; vertical-align: top; }
+thead { background: #f1f5f9; }
+tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.number { text-align: right; white-space: nowrap; }
+.cell-list { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.process + .process, .histograms { margin-top: 1rem; }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: #334155; font: 12px system-ui, sans-serif; }
+.timeline { min-width: 40rem; }
+.gridline { stroke: #cbd5e1; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: 0; margin: 0 0 .75rem;
+          list-style: none; font-size: .8rem; }
+.legend svg { display: inline-block; width: .75rem; vertical-align: -.05rem; margin-right: .25rem; }
+.histograms figure { max-width: 28rem; }
+@media (max-width: 42rem) { .columns { grid-template-columns: 1fr; } }
+@media print {
+  :root { background: #fff; }
+  body { max-width: none; padding: 0; }
+  header, main > section { padding: .65rem; }
+  h2, h3, h4 { break-after: avoid; }
+  .finding, figure, tr { break-inside: avoid; }
+  .finding, .badge, .chip, svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .timeline { min-width: 0; }
+  .scroll { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<header><h1>kevscope report</h1><div class="columns"><div><div class="trace-heading"><h2>Before</h2><span class="badge fail">FAIL</span></div><dl class="trace-meta"><div><dt>Trace file</dt><dd>/tmp/bad.kev</dd></div><div><dt>QNX release</dt><dd>8.0.0</dd></div><div><dt>Capture date</dt><dd>Wed Dec  2 01:06:57 2026</dd></div><div><dt>Duration</dt><dd>5.087 s</dd></div><div><dt>Events</dt><dd>70,670</dd></div></dl></div><div><div class="trace-heading"><h2>After</h2><span class="badge pass">PASS</span></div><dl class="trace-meta"><div><dt>Trace file</dt><dd>/tmp/fixed.kev</dd></div><div><dt>QNX release</dt><dd>8.0.0</dd></div><div><dt>Capture date</dt><dd>Wed Dec  2 01:07:18 2026</dd></div><div><dt>Duration</dt><dd>2.772 s</dd></div><div><dt>Events</dt><dd>16,973</dd></div></dl></div></div></header>
+<main>
+<section><h2>Metric comparison</h2><div class="scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col" class="number">Before</th><th scope="col" class="number">After</th><th scope="col" class="number">Delta</th><th scope="col" class="number">Verdict</th></tr></thead><tbody>
+<tr><th scope="row">IPC pairs</th><td class="number">301</td><td class="number">301</td><td class="number">0</td><td class="number"><span class="chip unchanged">unchanged</span></td></tr>
+<tr><th scope="row">IPC latency median (ms)</th><td class="number">2.047</td><td class="number">0.012</td><td class="number">-2.035</td><td class="number"><span class="chip improved">improved</span></td></tr>
+<tr><th scope="row">IPC latency p95 (ms)</th><td class="number">8.100</td><td class="number">0.021</td><td class="number">-8.079</td><td class="number"><span class="chip improved">improved</span></td></tr>
+<tr><th scope="row">IPC latency max (ms)</th><td class="number">82.218</td><td class="number">0.213</td><td class="number">-82.004</td><td class="number"><span class="chip improved">improved</span></td></tr>
+<tr><th scope="row">Top kernel-call storm count</th><td class="number">20,000</td><td class="number">0</td><td class="number">-20,000</td><td class="number"><span class="chip improved">improved</span></td></tr>
+<tr><th scope="row">Max mutex block (ms)</th><td class="number">300.402</td><td class="number">0.000</td><td class="number">-300.402</td><td class="number"><span class="chip improved">improved</span></td></tr>
+<tr><th scope="row">Error findings</th><td class="number">3</td><td class="number">0</td><td class="number">-3</td><td class="number"><span class="chip improved">improved</span></td></tr>
+<tr><th scope="row">Warning findings</th><td class="number">1</td><td class="number">0</td><td class="number">-1</td><td class="number"><span class="chip improved">improved</span></td></tr>
+</tbody></table></div></section>
+<section><h2>Findings</h2><div class="columns"><div><h3>Before</h3><div class="findings"><article class="finding warning"><span class="severity">warning</span><h4>thread-starvation</h4><p class="muted">system/bin/demo_bad · TID 1</p><strong class="metric">1,520.745 ms</strong><p>system/bin/demo_bad thread TID 1 was ready for 1905.045 ms (84.0% of its observed lifetime), with a longest wait of 1520.745 ms. Scheduling delays can keep runnable work off the CPU.</p></article>
+<article class="finding error"><span class="severity">error</span><h4>mutex-block</h4><p class="muted">system/bin/demo_bad · mutex_high</p><strong class="metric">300.402 ms</strong><p>system/bin/demo_bad thread mutex_high waited on a mutex for 300.402 ms in total, with a longest wait of 300.402 ms. This can indicate priority inversion.</p></article>
+<article class="finding error"><span class="severity">error</span><h4>kernel-call-storm</h4><p class="muted">system/bin/demo_bad · poller</p><strong class="metric">20,000 calls</strong><p>system/bin/demo_bad thread poller made 20,000 SCHED_YIELD calls (3,931.8 per second). Repeated kernel calls can consume CPU time.</p></article>
+<article class="finding error"><span class="severity">error</span><h4>ipc-latency</h4><p class="muted">system/bin/demo_bad</p><strong class="metric">2.047 ms</strong><p>system/bin/demo_bad had 301 IPC replies with a 2.047 ms median, 8.100 ms p95, and 82.218 ms maximum latency. Slow replies can hold up sending threads.</p></article></div></div><div><h3>After</h3><p class="muted">No findings.</p></div></div></section>
+</main>
+</body>
+</html>

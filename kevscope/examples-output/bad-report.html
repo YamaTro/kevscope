@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kevscope report</title>
+<style>
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #19293a;
+        background: #f1f5f9; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 76rem; padding: 2rem 1rem 3rem; }
+header, main > section { background: #fff; border: 1px solid #cbd5e1;
+                         border-radius: .75rem; padding: 1.25rem; margin-bottom: 1rem; }
+h1, h2, h3, h4, p, figure { margin: 0; }
+h1 { font-size: 2.25rem; letter-spacing: -.04em; margin-bottom: .75rem; }
+h2 { font-size: 1.3rem; margin-bottom: .75rem; }
+h3 { font-size: 1rem; margin-bottom: .5rem; overflow-wrap: anywhere; }
+h4 { font-size: .9rem; overflow-wrap: anywhere; }
+.trace-heading { display: flex; align-items: center; gap: .65rem; margin-bottom: .5rem; }
+.trace-heading h2 { margin: 0; }
+.trace-meta { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 0; }
+.trace-meta dt { font-size: .8rem; font-weight: 650; color: #475569; }
+.trace-meta dd { margin: 0; overflow-wrap: anywhere; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.badge, .chip { display: inline-block; padding: .12rem .55rem; border-radius: 1rem;
+                font-size: .8rem; font-weight: 700; }
+.pass, .improved { background: #dcfce7; color: #166534; }
+.fail, .regressed { background: #fee2e2; color: #991b1b; }
+.unchanged { background: #e2e8f0; color: #334155; }
+.findings, .histograms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+                         gap: .75rem; }
+.finding { border: 1px solid #cbd5e1; border-left: .3rem solid; border-radius: .4rem;
+           padding: .75rem 1rem; overflow-wrap: anywhere; }
+.finding.error { border-left-color: #b91c1c; }
+.finding.warning { border-left-color: #b45309; }
+.severity, .muted { color: #475569; }
+.severity { font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+.finding.error .severity { color: #991b1b; }
+.finding.warning .severity { color: #92400e; }
+.metric { display: block; font-size: 1.65rem; margin: .2rem 0; }
+.metric, table, .trace-meta { font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+th, td { border-bottom: 1px solid #e2e8f0; padding: .5rem .6rem; vertical-align: top; }
+thead { background: #f1f5f9; }
+tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.number { text-align: right; white-space: nowrap; }
+.cell-list { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.process + .process, .histograms { margin-top: 1rem; }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: #334155; font: 12px system-ui, sans-serif; }
+.timeline { min-width: 40rem; }
+.gridline { stroke: #cbd5e1; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: 0; margin: 0 0 .75rem;
+          list-style: none; font-size: .8rem; }
+.legend svg { display: inline-block; width: .75rem; vertical-align: -.05rem; margin-right: .25rem; }
+.histograms figure { max-width: 28rem; }
+@media (max-width: 42rem) { .columns { grid-template-columns: 1fr; } }
+@media print {
+  :root { background: #fff; }
+  body { max-width: none; padding: 0; }
+  header, main > section { padding: .65rem; }
+  h2, h3, h4 { break-after: avoid; }
+  .finding, figure, tr { break-inside: avoid; }
+  .finding, .badge, .chip, svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .timeline { min-width: 0; }
+  .scroll { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<header><h1>kevscope report</h1><div><div class="trace-heading"><span class="badge fail">FAIL</span></div><dl class="trace-meta"><div><dt>Trace file</dt><dd>/tmp/bad.kev</dd></div><div><dt>QNX release</dt><dd>8.0.0</dd></div><div><dt>Capture date</dt><dd>Wed Dec  2 01:06:57 2026</dd></div><div><dt>Duration</dt><dd>5.087 s</dd></div><div><dt>Events</dt><dd>70,670</dd></div></dl></div></header>
+<main>
+<section><h2>Findings</h2><div class="findings"><article class="finding warning"><span class="severity">warning</span><h4>thread-starvation</h4><p class="muted">system/bin/demo_bad · TID 1</p><strong class="metric">1,520.745 ms</strong><p>system/bin/demo_bad thread TID 1 was ready for 1905.045 ms (84.0% of its observed lifetime), with a longest wait of 1520.745 ms. Scheduling delays can keep runnable work off the CPU.</p></article>
+<article class="finding error"><span class="severity">error</span><h4>mutex-block</h4><p class="muted">system/bin/demo_bad · mutex_high</p><strong class="metric">300.402 ms</strong><p>system/bin/demo_bad thread mutex_high waited on a mutex for 300.402 ms in total, with a longest wait of 300.402 ms. This can indicate priority inversion.</p></article>
+<article class="finding error"><span class="severity">error</span><h4>kernel-call-storm</h4><p class="muted">system/bin/demo_bad · poller</p><strong class="metric">20,000 calls</strong><p>system/bin/demo_bad thread poller made 20,000 SCHED_YIELD calls (3,931.8 per second). Repeated kernel calls can consume CPU time.</p></article>
+<article class="finding error"><span class="severity">error</span><h4>ipc-latency</h4><p class="muted">system/bin/demo_bad</p><strong class="metric">2.047 ms</strong><p>system/bin/demo_bad had 301 IPC replies with a 2.047 ms median, 8.100 ms p95, and 82.218 ms maximum latency. Slow replies can hold up sending threads.</p></article></div></section>
+<section><h2>Threads</h2><div class="process"><h3>system/bin/demo_bad (PID 335888)</h3><div class="scroll"><table><thead><tr><th scope="col">Thread</th><th scope="col">TID</th><th scope="col">State (total / max stretch, ms)</th><th scope="col">Kernel calls</th></tr></thead><tbody>
+<tr><th scope="row">TID 1</th><td>1</td><td><ul class="cell-list"><li>READY · 1905.045 / 1520.745</li><li>JOIN · 182.301 / 180.950</li><li>RUNNING · 139.773 / 50.330</li><li>REPLY · 39.363 / 28.726</li></ul></td><td><ul class="cell-list"><li>MSG_SENDVNC · 31</li><li>MSG_SENDV · 26</li><li>CONNECT_SERVER_INFO · 17</li><li>CONNECT_DETACH · 10</li></ul></td></tr>
+<tr><th scope="row">srv_slow</th><td>2</td><td><ul class="cell-list"><li>RUNNING · 1324.035 / 57.164</li><li>DEAD · 321.028 / 321.028</li><li>READY · 249.349 / 55.180</li><li>RECEIVE · 0.992 / 0.992</li></ul></td><td><ul class="cell-list"><li>MSG_RECEIVEV · 301</li><li>MSG_REPLYV · 301</li><li>MSG_SENDVNC · 1</li><li>SIGNAL_PROCMASK · 1</li></ul></td></tr>
+<tr><th scope="row">cli_high</th><td>3</td><td><ul class="cell-list"><li>REPLY · 1482.170 / 82.210</li><li>DEAD · 370.845 / 370.845</li><li>RUNNING · 24.712 / 6.807</li><li>READY · 7.509 / 1.579</li></ul></td><td><ul class="cell-list"><li>MSG_SENDV · 301</li><li>SYNC_CREATE · 5</li><li>CONNECT_ATTACH · 1</li><li>CONNECT_DETACH · 1</li></ul></td></tr>
+<tr><th scope="row">mutex_high</th><td>4</td><td><ul class="cell-list"><li>MUTEX · 300.402 / 300.402</li><li>SEM · 52.865 / 52.865</li><li>DEAD · 16.154 / 16.154</li><li>RUNNING · 0.721 / 0.238</li></ul></td><td><ul class="cell-list"><li>MSG_SENDVNC · 1</li><li>SIGNAL_PROCMASK · 1</li><li>SYNC_MUTEX_LOCK · 1</li><li>SYNC_SEM_POST · 1</li></ul></td></tr>
+<tr><th scope="row">worker_low</th><td>5</td><td><ul class="cell-list"><li>RUNNING · 300.813 / 200.756</li><li>READY · 19.092 / 15.644</li><li>CREATE · 2.989 / 2.989</li><li>DEAD · 0.925 / 0.925</li></ul></td><td><ul class="cell-list"><li>MSG_SENDVNC · 1</li><li>SIGNAL_PROCMASK · 1</li><li>SYNC_MUTEX_UNLOCK · 1</li><li>SYNC_SEM_POST · 1</li></ul></td></tr>
+<tr><th scope="row">poller</th><td>6</td><td><ul class="cell-list"><li>RUNNING · 101.415 / 49.822</li><li>READY · 82.082 / 52.584</li><li>CREATE · 2.064 / 2.064</li><li>REPLY · 0.416 / 0.416</li></ul></td><td><ul class="cell-list"><li>SCHED_YIELD · 20,000</li><li>MSG_SENDVNC · 1</li><li>SIGNAL_PROCMASK · 1</li><li>THREAD_CTLEXT · 1</li></ul></td></tr>
+</tbody></table></div></div></section>
+<section><h2>State timeline</h2><ul class="legend" aria-label="State legend"><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#2e9354"/></svg>CREATE</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#394453"/></svg>DEAD</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#755142"/></svg>DESTROY</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#8a593c"/></svg>JOIN</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#bf3434"/></svg>MUTEX</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#b56e06"/></svg>READY</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#6751ae"/></svg>REPLY</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#13787e"/></svg>RUNNING</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#8f477c"/></svg>SEM</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#306969"/></svg>SEND</li><li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#64748b"/></svg>Mixed states</li></ul><figure class="process"><h3>system/bin/demo_bad (PID 335888)</h3><div class="scroll"><svg class="timeline" role="img" viewBox="0 0 935 200">
+<title>Thread state timeline</title>
+<line class="gridline" x1="210" x2="210" y1="4" y2="156"/><text x="210" y="174" text-anchor="middle">0</text>
+<line class="gridline" x1="348" x2="348" y1="4" y2="156"/><text x="348" y="174" text-anchor="middle">1,017.3</text>
+<line class="gridline" x1="486" x2="486" y1="4" y2="156"/><text x="486" y="174" text-anchor="middle">2,034.7</text>
+<line class="gridline" x1="624" x2="624" y1="4" y2="156"/><text x="624" y="174" text-anchor="middle">3,052</text>
+<line class="gridline" x1="762" x2="762" y1="4" y2="156"/><text x="762" y="174" text-anchor="middle">4,069.4</text>
+<line class="gridline" x1="900" x2="900" y1="4" y2="156"/><text x="900" y="174" text-anchor="middle">5,086.7</text>
+<text x="555" y="193" text-anchor="middle">Time from capture start (ms)</text>
+<text x="4" y="20"><title>TID 1 (TID 1)</title>TID 1 · 1</text>
+<rect x="566.85662" y="8" width="0.00068867211" height="15" fill="#b56e06"><title>READY · 0.005077 ms</title></rect>
+<rect x="566.85731" y="8" width="0.041426276" height="15" fill="#2e9354"><title>CREATE · 0.3054 ms</title></rect>
+<rect x="566.89873" y="8" width="0.029884566" height="15" fill="#64748b"><title>Mixed states · 0.2203 ms</title></rect>
+<rect x="566.92862" y="8" width="6.5619952" height="15" fill="#13787e"><title>RUNNING · 48.38 ms</title></rect>
+<rect x="573.49061" y="8" width="0.03537221" height="15" fill="#6751ae"><title>REPLY · 0.2608 ms</title></rect>
+<rect x="573.52599" y="8" width="0.072371696" height="15" fill="#b56e06"><title>READY · 0.5335 ms</title></rect>
+<rect x="573.59836" y="8" width="0.057081002" height="15" fill="#64748b"><title>Mixed states · 0.4208 ms</title></rect>
+<rect x="573.65544" y="8" width="0.062988369" height="15" fill="#13787e"><title>RUNNING · 0.4644 ms</title></rect>
+<rect x="573.71843" y="8" width="0.024538189" height="15" fill="#6751ae"><title>REPLY · 0.1809 ms</title></rect>
+<rect x="573.74297" y="8" width="0.039107611" height="15" fill="#64748b"><title>Mixed states · 0.2883 ms</title></rect>
+<rect x="573.78207" y="8" width="0.035844908" height="15" fill="#b56e06"><title>READY · 0.2642 ms</title></rect>
+<rect x="573.81792" y="8" width="0.0069342625" height="15" fill="#13787e"><title>RUNNING · 0.05112 ms</title></rect>
+<rect x="573.82485" y="8" width="0.034675388" height="15" fill="#306969"><title>SEND · 0.2556 ms</title></rect>
+<rect x="573.85953" y="8" width="0.031401818" height="15" fill="#6751ae"><title>REPLY · 0.2315 ms</title></rect>
+<rect x="573.89093" y="8" width="0.029439035" height="15" fill="#64748b"><title>Mixed states · 0.217 ms</title></rect>
+<rect x="573.92037" y="8" width="0.02652678" height="15" fill="#13787e"><title>RUNNING · 0.1956 ms</title></rect>
+<rect x="573.9469" y="8" width="0.015052987" height="15" fill="#64748b"><title>Mixed states · 0.111 ms</title></rect>
+<rect x="573.96195" y="8" width="3.8965856" height="15" fill="#6751ae"><title>REPLY · 28.73 ms</title></rect>
+<rect x="577.85853" y="8" width="0.029117111" height="15" fill="#64748b"><title>Mixed states · 0.2147 ms</title></rect>
+<rect x="577.88765" y="8" width="0.17107457" height="15" fill="#6751ae"><title>REPLY · 1.261 ms</title></rect>
+<rect x="578.05873" y="8" width="0.0040369497" height="15" fill="#b56e06"><title>READY · 0.02976 ms</title></rect>
+<rect x="578.06276" y="8" width="0.028853595" height="15" fill="#13787e"><title>RUNNING · 0.2127 ms</title></rect>
+<rect x="578.09162" y="8" width="0.0039405084" height="15" fill="#755142"><title>DESTROY · 0.02905 ms</title></rect>
+<rect x="578.09556" y="8" width="0.05112066" height="15" fill="#394453"><title>DEAD · 0.3769 ms</title></rect>
+<rect x="578.14668" y="8" width="0.010983437" height="15" fill="#b56e06"><title>READY · 0.08097 ms</title></rect>
+<rect x="578.15766" y="8" width="0.091226642" height="15" fill="#13787e"><title>RUNNING · 0.6725 ms</title></rect>
+<rect x="578.24889" y="8" width="0.04082182" height="15" fill="#b56e06"><title>READY · 0.3009 ms</title></rect>
+<rect x="578.28971" y="8" width="0.0030874787" height="15" fill="#64748b"><title>Mixed states · 0.02276 ms</title></rect>
+<rect x="578.2928" y="8" width="0.53732453" height="15" fill="#13787e"><title>RUNNING · 3.961 ms</title></rect>
+<rect x="578.83012" y="8" width="0.029041045" height="15" fill="#64748b"><title>Mixed states · 0.2141 ms</title></rect>
+<rect x="578.85916" y="8" width="0.13804276" height="15" fill="#13787e"><title>RUNNING · 1.018 ms</title></rect>
+<rect x="578.99721" y="8" width="0.045737608" height="15" fill="#64748b"><title>Mixed states · 0.3372 ms</title></rect>
+<rect x="579.04294" y="8" width="0.043761241" height="15" fill="#13787e"><title>RUNNING · 0.3226 ms</title></rect>
+<rect x="579.0867" y="8" width="0.03732141" height="15" fill="#6751ae"><title>REPLY · 0.2751 ms</title></rect>
+<rect x="579.12403" y="8" width="0.0016788929" height="15" fill="#b56e06"><title>READY · 0.01238 ms</title></rect>
+<rect x="579.1257" y="8" width="0.23525148" height="15" fill="#13787e"><title>RUNNING · 1.734 ms</title></rect>
+<rect x="579.36096" y="8" width="0.042555046" height="15" fill="#64748b"><title>Mixed states · 0.3137 ms</title></rect>
+<rect x="579.40351" y="8" width="0.040729454" height="15" fill="#13787e"><title>RUNNING · 0.3003 ms</title></rect>
+<rect x="579.44424" y="8" width="0.008001908" height="15" fill="#64748b"><title>Mixed states · 0.05899 ms</title></rect>
+<rect x="579.45224" y="8" width="0.035179327" height="15" fill="#13787e"><title>RUNNING · 0.2593 ms</title></rect>
+<rect x="579.48742" y="8" width="0.025305644" height="15" fill="#6751ae"><title>REPLY · 0.1866 ms</title></rect>
+<rect x="579.51273" y="8" width="0.022703088" height="15" fill="#64748b"><title>Mixed states · 0.1674 ms</title></rect>
+<rect x="579.53543" y="8" width="0.035188835" height="15" fill="#13787e"><title>RUNNING · 0.2594 ms</title></rect>
+<rect x="579.57062" y="8" width="0.0085601807" height="15" fill="#64748b"><title>Mixed states · 0.06311 ms</title></rect>
+<rect x="579.57918" y="8" width="0.050004115" height="15" fill="#13787e"><title>RUNNING · 0.3686 ms</title></rect>
+<rect x="579.62918" y="8" width="0.068935127" height="15" fill="#64748b"><title>Mixed states · 0.5082 ms</title></rect>
+<rect x="579.69812" y="8" width="0.024843812" height="15" fill="#6751ae"><title>REPLY · 0.1831 ms</title></rect>
+<rect x="579.72296" y="8" width="0.051438509" height="15" fill="#64748b"><title>Mixed states · 0.3792 ms</title></rect>
+<rect x="579.7744" y="8" width="0.03453548" height="15" fill="#13787e"><title>RUNNING · 0.2546 ms</title></rect>
+<rect x="579.80894" y="8" width="0.025298852" height="15" fill="#6751ae"><title>REPLY · 0.1865 ms</title></rect>
+<rect x="579.83424" y="8" width="0.00318392" height="15" fill="#b56e06"><title>READY · 0.02347 ms</title></rect>
+<rect x="579.83742" y="8" width="0.064114422" height="15" fill="#13787e"><title>RUNNING · 0.4727 ms</title></rect>
+<rect x="579.90153" y="8" width="0.011538993" height="15" fill="#64748b"><title>Mixed states · 0.08507 ms</title></rect>
+<rect x="579.91307" y="8" width="0.051306751" height="15" fill="#13787e"><title>RUNNING · 0.3782 ms</title></rect>
+<rect x="579.96438" y="8" width="0.011136928" height="15" fill="#b56e06"><title>READY · 0.0821 ms</title></rect>
+<rect x="579.97552" y="8" width="0.044698487" height="15" fill="#13787e"><title>RUNNING · 0.3295 ms</title></rect>
+<rect x="580.02021" y="8" width="0.009282811" height="15" fill="#64748b"><title>Mixed states · 0.06843 ms</title></rect>
+<rect x="580.0295" y="8" width="0.21441066" height="15" fill="#13787e"><title>RUNNING · 1.581 ms</title></rect>
+<rect x="580.24391" y="8" width="0.022989695" height="15" fill="#64748b"><title>Mixed states · 0.1695 ms</title></rect>
+<rect x="580.2669" y="8" width="0.025241802" height="15" fill="#6751ae"><title>REPLY · 0.1861 ms</title></rect>
+<rect x="580.29214" y="8" width="0.058061714" height="15" fill="#64748b"><title>Mixed states · 0.428 ms</title></rect>
+<rect x="580.3502" y="8" width="0.030725371" height="15" fill="#6751ae"><title>REPLY · 0.2265 ms</title></rect>
+<rect x="580.38093" y="8" width="0.11072272" height="15" fill="#64748b"><title>Mixed states · 0.8162 ms</title></rect>
+<rect x="580.49165" y="8" width="6.8271951" height="15" fill="#13787e"><title>RUNNING · 50.33 ms</title></rect>
+<rect x="587.31884" y="8" width="0.095127759" height="15" fill="#b56e06"><title>READY · 0.7013 ms</title></rect>
+<rect x="587.41397" y="8" width="0.0059630583" height="15" fill="#13787e"><title>RUNNING · 0.04396 ms</title></rect>
+<rect x="587.41994" y="8" width="0.81954697" height="15" fill="#b56e06"><title>READY · 6.042 ms</title></rect>
+<rect x="588.23948" y="8" width="0.21927619" height="15" fill="#13787e"><title>RUNNING · 1.617 ms</title></rect>
+<rect x="588.45876" y="8" width="0.11275885" height="15" fill="#b56e06"><title>READY · 0.8313 ms</title></rect>
+<rect x="588.57152" y="8" width="0.3904309" height="15" fill="#13787e"><title>RUNNING · 2.878 ms</title></rect>
+<rect x="588.96195" y="8" width="0.015027179" height="15" fill="#64748b"><title>Mixed states · 0.1108 ms</title></rect>
+<rect x="588.97698" y="8" width="0.025721292" height="15" fill="#b56e06"><title>READY · 0.1896 ms</title></rect>
+<rect x="589.0027" y="8" width="0.60412029" height="15" fill="#13787e"><title>RUNNING · 4.454 ms</title></rect>
+<rect x="589.60682" y="8" width="0.030660171" height="15" fill="#64748b"><title>Mixed states · 0.226 ms</title></rect>
+<rect x="589.63748" y="8" width="0.18958314" height="15" fill="#13787e"><title>RUNNING · 1.398 ms</title></rect>
+<rect x="589.82706" y="8" width="0.023126886" height="15" fill="#64748b"><title>Mixed states · 0.1705 ms</title></rect>
+<rect x="589.85019" y="8" width="0.02582045" height="15" fill="#13787e"><title>RUNNING · 0.1903 ms</title></rect>
+<rect x="589.87601" y="8" width="0.083621365" height="15" fill="#b56e06"><title>READY · 0.6165 ms</title></rect>
+<rect x="589.95963" y="8" width="0.037034803" height="15" fill="#13787e"><title>RUNNING · 0.273 ms</title></rect>
+<rect x="589.99666" y="8" width="0.042777812" height="15" fill="#64748b"><title>Mixed states · 0.3154 ms</title></rect>
+<rect x="590.03944" y="8" width="0.49751873" height="15" fill="#13787e"><title>RUNNING · 3.668 ms</title></rect>
+<rect x="590.53696" y="8" width="0.022690863" height="15" fill="#64748b"><title>Mixed states · 0.1673 ms</title></rect>
+<rect x="590.55965" y="8" width="0.11214217" height="15" fill="#13787e"><title>RUNNING · 0.8267 ms</title></rect>
+<rect x="590.67179" y="8" width="0.016348831" height="15" fill="#64748b"><title>Mixed states · 0.1205 ms</title></rect>
+<rect x="590.68814" y="8" width="0.12436576" height="15" fill="#13787e"><title>RUNNING · 0.9168 ms</title></rect>
+<rect x="590.81251" y="8" width="0.047131252" height="15" fill="#b56e06"><title>READY · 0.3475 ms</title></rect>
+<rect x="590.85964" y="8" width="0.19585998" height="15" fill="#13787e"><title>RUNNING · 1.444 ms</title></rect>
+<rect x="591.0555" y="8" width="0.31155553" height="15" fill="#6751ae"><title>REPLY · 2.297 ms</title></rect>
+<rect x="591.36705" y="8" width="0.0065199726" height="15" fill="#b56e06"><title>READY · 0.04807 ms</title></rect>
+<rect x="591.37357" y="8" width="0.1154334" height="15" fill="#13787e"><title>RUNNING · 0.851 ms</title></rect>
+<rect x="591.48901" y="8" width="0.012925846" height="15" fill="#64748b"><title>Mixed states · 0.09529 ms</title></rect>
+<rect x="591.50193" y="8" width="0.10661785" height="15" fill="#b56e06"><title>READY · 0.786 ms</title></rect>
+<rect x="591.60855" y="8" width="0.018913354" height="15" fill="#13787e"><title>RUNNING · 0.1394 ms</title></rect>
+<rect x="591.62747" y="8" width="0.045031277" height="15" fill="#6751ae"><title>REPLY · 0.332 ms</title></rect>
+<rect x="591.6725" y="8" width="0.014483847" height="15" fill="#64748b"><title>Mixed states · 0.1068 ms</title></rect>
+<rect x="591.68698" y="8" width="0.06034778" height="15" fill="#b56e06"><title>READY · 0.4449 ms</title></rect>
+<rect x="591.74733" y="8" width="0.012709872" height="15" fill="#13787e"><title>RUNNING · 0.0937 ms</title></rect>
+<rect x="591.76004" y="8" width="0.03410489" height="15" fill="#6751ae"><title>REPLY · 0.2514 ms</title></rect>
+<rect x="591.79414" y="8" width="206.28622" height="15" fill="#b56e06"><title>READY · 1521 ms</title></rect>
+<rect x="798.08037" y="8" width="0.013784309" height="15" fill="#13787e"><title>RUNNING · 0.1016 ms</title></rect>
+<rect x="798.09415" y="8" width="0.02823284" height="15" fill="#b56e06"><title>READY · 0.2081 ms</title></rect>
+<rect x="798.12238" y="8" width="0.0090165788" height="15" fill="#13787e"><title>RUNNING · 0.06647 ms</title></rect>
+<rect x="798.1314" y="8" width="0.045514842" height="15" fill="#6751ae"><title>REPLY · 0.3355 ms</title></rect>
+<rect x="798.17692" y="8" width="6.6542827" height="15" fill="#b56e06"><title>READY · 49.06 ms</title></rect>
+<rect x="804.8312" y="8" width="0.039224427" height="15" fill="#13787e"><title>RUNNING · 0.2892 ms</title></rect>
+<rect x="804.87042" y="8" width="0.053795207" height="15" fill="#6751ae"><title>REPLY · 0.3966 ms</title></rect>
+<rect x="804.92422" y="8" width="43.363528" height="15" fill="#b56e06"><title>READY · 319.7 ms</title></rect>
+<rect x="848.28775" y="8" width="0.076577078" height="15" fill="#13787e"><title>RUNNING · 0.5645 ms</title></rect>
+<rect x="848.36432" y="8" width="0.02884137" height="15" fill="#64748b"><title>Mixed states · 0.2126 ms</title></rect>
+<rect x="848.39316" y="8" width="0.18326149" height="15" fill="#8a593c"><title>JOIN · 1.351 ms</title></rect>
+<rect x="848.57643" y="8" width="0.12408051" height="15" fill="#b56e06"><title>READY · 0.9147 ms</title></rect>
+<rect x="848.70051" y="8" width="0.014589797" height="15" fill="#13787e"><title>RUNNING · 0.1076 ms</title></rect>
+<rect x="848.7151" y="8" width="24.545476" height="15" fill="#8a593c"><title>JOIN · 180.9 ms</title></rect>
+<rect x="873.26057" y="8" width="0.0048940544" height="15" fill="#b56e06"><title>READY · 0.03608 ms</title></rect>
+<rect x="873.26547" y="8" width="0.078861785" height="15" fill="#13787e"><title>RUNNING · 0.5814 ms</title></rect>
+<rect x="873.34433" y="8" width="0.0064860144" height="15" fill="#b56e06"><title>READY · 0.04781 ms</title></rect>
+<rect x="873.35081" y="8" width="0.16111124" height="15" fill="#13787e"><title>RUNNING · 1.188 ms</title></rect>
+<rect x="873.51193" y="8" width="0.02489407" height="15" fill="#64748b"><title>Mixed states · 0.1835 ms</title></rect>
+<rect x="873.53682" y="8" width="0.081738723" height="15" fill="#13787e"><title>RUNNING · 0.6026 ms</title></rect>
+<rect x="873.61856" y="8" width="0.010146707" height="15" fill="#64748b"><title>Mixed states · 0.0748 ms</title></rect>
+<rect x="873.6287" y="8" width="0.17273852" height="15" fill="#13787e"><title>RUNNING · 1.273 ms</title></rect>
+<rect x="873.80144" y="8" width="0.065853082" height="15" fill="#6751ae"><title>REPLY · 0.4855 ms</title></rect>
+<rect x="873.8673" y="8" width="0.023901133" height="15" fill="#b56e06"><title>READY · 0.1762 ms</title></rect>
+<rect x="873.8912" y="8" width="0.20868802" height="15" fill="#13787e"><title>RUNNING · 1.538 ms</title></rect>
+<rect x="874.09989" y="8" width="0.042648771" height="15" fill="#755142"><title>DESTROY · 0.3144 ms</title></rect>
+<rect x="874.14253" y="8" width="0.039527334" height="15" fill="#6751ae"><title>REPLY · 0.2914 ms</title></rect>
+<rect x="874.18206" y="8" width="0.044156514" height="15" fill="#64748b"><title>Mixed states · 0.3255 ms</title></rect>
+<rect x="874.22622" y="8" width="0.072066072" height="15" fill="#6751ae"><title>REPLY · 0.5313 ms</title></rect>
+<rect x="874.29828" y="8" width="0.15076893" height="15" fill="#b56e06"><title>READY · 1.111 ms</title></rect>
+<rect x="874.44905" y="8" width="0.044296422" height="15" fill="#13787e"><title>RUNNING · 0.3266 ms</title></rect>
+<rect x="874.49335" y="8" width="0.005074712" height="15" fill="#755142"><title>DESTROY · 0.03741 ms</title></rect>
+<text x="4" y="44"><title>srv_slow (TID 2)</title>srv_slow · 2</text>
+<rect x="591.41216" y="32" width="0.72000193" height="15" fill="#64748b"><title>Mixed states · 5.308 ms</title></rect>
+<rect x="592.13217" y="32" width="0.28495269" height="15" fill="#13787e"><title>RUNNING · 2.101 ms</title></rect>
+<rect x="592.41712" y="32" width="0.55685456" height="15" fill="#64748b"><title>Mixed states · 4.105 ms</title></rect>
+<rect x="592.97397" y="32" width="0.29257426" height="15" fill="#13787e"><title>RUNNING · 2.157 ms</title></rect>
+<rect x="593.26655" y="32" width="0.0024001649" height="15" fill="#b56e06"><title>READY · 0.01769 ms</title></rect>
+<rect x="593.26895" y="32" width="7.3322933" height="15" fill="#13787e"><title>RUNNING · 54.05 ms</title></rect>
+<rect x="600.60124" y="32" width="0.29958323" height="15" fill="#64748b"><title>Mixed states · 2.209 ms</title></rect>
+<rect x="600.90082" y="32" width="0.32469735" height="15" fill="#13787e"><title>RUNNING · 2.394 ms</title></rect>
+<rect x="601.22552" y="32" width="1.4697621" height="15" fill="#64748b"><title>Mixed states · 10.84 ms</title></rect>
+<rect x="602.69528" y="32" width="0.33971774" height="15" fill="#13787e"><title>RUNNING · 2.504 ms</title></rect>
+<rect x="603.035" y="32" width="0.86068664" height="15" fill="#64748b"><title>Mixed states · 6.345 ms</title></rect>
+<rect x="603.89569" y="32" width="0.30775357" height="15" fill="#13787e"><title>RUNNING · 2.269 ms</title></rect>
+<rect x="604.20344" y="32" width="1.3929691" height="15" fill="#64748b"><title>Mixed states · 10.27 ms</title></rect>
+<rect x="605.59641" y="32" width="0.28428575" height="15" fill="#13787e"><title>RUNNING · 2.096 ms</title></rect>
+<rect x="605.8807" y="32" width="0.75132497" height="15" fill="#64748b"><title>Mixed states · 5.539 ms</title></rect>
+<rect x="606.63202" y="32" width="7.5747778" height="15" fill="#13787e"><title>RUNNING · 55.84 ms</title></rect>
+<rect x="614.2068" y="32" width="0.014285532" height="15" fill="#b56e06"><title>READY · 0.1053 ms</title></rect>
+<rect x="614.22108" y="32" width="0.86497081" height="15" fill="#13787e"><title>RUNNING · 6.377 ms</title></rect>
+<rect x="615.08606" y="32" width="0.011146436" height="15" fill="#b56e06"><title>READY · 0.08217 ms</title></rect>
+<rect x="615.0972" y="32" width="0.33372344" height="15" fill="#13787e"><title>RUNNING · 2.46 ms</title></rect>
+<rect x="615.43092" y="32" width="1.13278" height="15" fill="#64748b"><title>Mixed states · 8.351 ms</title></rect>
+<rect x="616.56371" y="32" width="0.31726866" height="15" fill="#13787e"><title>RUNNING · 2.339 ms</title></rect>
+<rect x="616.88097" y="32" width="0.0084555895" height="15" fill="#b56e06"><title>READY · 0.06233 ms</title></rect>
+<rect x="616.88943" y="32" width="0.38516602" height="15" fill="#13787e"><title>RUNNING · 2.839 ms</title></rect>
+<rect x="617.2746" y="32" width="0.12964422" height="15" fill="#64748b"><title>Mixed states · 0.9557 ms</title></rect>
+<rect x="617.40424" y="32" width="0.99789811" height="15" fill="#13787e"><title>RUNNING · 7.357 ms</title></rect>
+<rect x="618.40214" y="32" width="0.33492284" height="15" fill="#64748b"><title>Mixed states · 2.469 ms</title></rect>
+<rect x="618.73706" y="32" width="0.28656366" height="15" fill="#13787e"><title>RUNNING · 2.113 ms</title></rect>
+<rect x="619.02362" y="32" width="0.0089608873" height="15" fill="#b56e06"><title>READY · 0.06606 ms</title></rect>
+<rect x="619.03259" y="32" width="0.37123909" height="15" fill="#13787e"><title>RUNNING · 2.737 ms</title></rect>
+<rect x="619.40382" y="32" width="0.94516647" height="15" fill="#64748b"><title>Mixed states · 6.968 ms</title></rect>
+<rect x="620.34899" y="32" width="7.3746921" height="15" fill="#13787e"><title>RUNNING · 54.37 ms</title></rect>
+<rect x="627.72368" y="32" width="0.0096427678" height="15" fill="#b56e06"><title>READY · 0.07109 ms</title></rect>
+<rect x="627.73333" y="32" width="0.28850607" height="15" fill="#13787e"><title>RUNNING · 2.127 ms</title></rect>
+<rect x="628.02183" y="32" width="1.9743441" height="15" fill="#64748b"><title>Mixed states · 14.55 ms</title></rect>
+<rect x="629.99618" y="32" width="0.32249007" height="15" fill="#13787e"><title>RUNNING · 2.377 ms</title></rect>
+<rect x="630.31867" y="32" width="0.0041442576" height="15" fill="#b56e06"><title>READY · 0.03055 ms</title></rect>
+<rect x="630.32281" y="32" width="0.41372079" height="15" fill="#13787e"><title>RUNNING · 3.05 ms</title></rect>
+<rect x="630.73653" y="32" width="0.558835" height="15" fill="#64748b"><title>Mixed states · 4.12 ms</title></rect>
+<rect x="631.29537" y="32" width="0.34124042" height="15" fill="#13787e"><title>RUNNING · 2.516 ms</title></rect>
+<rect x="631.63661" y="32" width="0.55518925" height="15" fill="#64748b"><title>Mixed states · 4.093 ms</title></rect>
+<rect x="632.1918" y="32" width="0.28851558" height="15" fill="#13787e"><title>RUNNING · 2.127 ms</title></rect>
+<rect x="632.48031" y="32" width="0.87057119" height="15" fill="#64748b"><title>Mixed states · 6.418 ms</title></rect>
+<rect x="633.35088" y="32" width="0.32066584" height="15" fill="#13787e"><title>RUNNING · 2.364 ms</title></rect>
+<rect x="633.67155" y="32" width="0.54062798" height="15" fill="#64748b"><title>Mixed states · 3.986 ms</title></rect>
+<rect x="634.21218" y="32" width="7.0687601" height="15" fill="#13787e"><title>RUNNING · 52.11 ms</title></rect>
+<rect x="641.28094" y="32" width="5.5318572" height="15" fill="#64748b"><title>Mixed states · 40.78 ms</title></rect>
+<rect x="646.81279" y="32" width="0.2924982" height="15" fill="#13787e"><title>RUNNING · 2.156 ms</title></rect>
+<rect x="647.10529" y="32" width="0.5597478" height="15" fill="#64748b"><title>Mixed states · 4.126 ms</title></rect>
+<rect x="647.66504" y="32" width="7.1814904" height="15" fill="#13787e"><title>RUNNING · 52.94 ms</title></rect>
+<rect x="654.84653" y="32" width="0.65522465" height="15" fill="#64748b"><title>Mixed states · 4.83 ms</title></rect>
+<rect x="655.50175" y="32" width="0.46532501" height="15" fill="#13787e"><title>RUNNING · 3.43 ms</title></rect>
+<rect x="655.96708" y="32" width="1.0049465" height="15" fill="#64748b"><title>Mixed states · 7.408 ms</title></rect>
+<rect x="656.97203" y="32" width="0.28671715" height="15" fill="#13787e"><title>RUNNING · 2.114 ms</title></rect>
+<rect x="657.25874" y="32" width="3.4381391" height="15" fill="#64748b"><title>Mixed states · 25.35 ms</title></rect>
+<rect x="660.69688" y="32" width="7.7542156" height="15" fill="#13787e"><title>RUNNING · 57.16 ms</title></rect>
+<rect x="668.4511" y="32" width="0.58239791" height="15" fill="#64748b"><title>Mixed states · 4.293 ms</title></rect>
+<rect x="669.0335" y="32" width="0.42641436" height="15" fill="#13787e"><title>RUNNING · 3.144 ms</title></rect>
+<rect x="669.45991" y="32" width="0.50906044" height="15" fill="#64748b"><title>Mixed states · 3.753 ms</title></rect>
+<rect x="669.96897" y="32" width="0.52042557" height="15" fill="#b56e06"><title>READY · 3.837 ms</title></rect>
+<rect x="670.4894" y="32" width="0.59620531" height="15" fill="#64748b"><title>Mixed states · 4.395 ms</title></rect>
+<rect x="671.0856" y="32" width="0.29948679" height="15" fill="#13787e"><title>RUNNING · 2.208 ms</title></rect>
+<rect x="671.38509" y="32" width="4.7487134" height="15" fill="#64748b"><title>Mixed states · 35.01 ms</title></rect>
+<rect x="676.1338" y="32" width="5.8386871" height="15" fill="#13787e"><title>RUNNING · 43.04 ms</title></rect>
+<rect x="681.97249" y="32" width="5.8468982" height="15" fill="#64748b"><title>Mixed states · 43.1 ms</title></rect>
+<rect x="687.81939" y="32" width="7.7223398" height="15" fill="#13787e"><title>RUNNING · 56.93 ms</title></rect>
+<rect x="695.54173" y="32" width="3.4180685" height="15" fill="#b56e06"><title>READY · 25.2 ms</title></rect>
+<rect x="698.95979" y="32" width="0.030467289" height="15" fill="#64748b"><title>Mixed states · 0.2246 ms</title></rect>
+<rect x="698.99026" y="32" width="0.29537921" height="15" fill="#13787e"><title>RUNNING · 2.178 ms</title></rect>
+<rect x="699.28564" y="32" width="0.30361339" height="15" fill="#64748b"><title>Mixed states · 2.238 ms</title></rect>
+<rect x="699.58925" y="32" width="0.37715053" height="15" fill="#13787e"><title>RUNNING · 2.78 ms</title></rect>
+<rect x="699.96641" y="32" width="0.0077872923" height="15" fill="#b56e06"><title>READY · 0.05741 ms</title></rect>
+<rect x="699.97419" y="32" width="0.29525832" height="15" fill="#13787e"><title>RUNNING · 2.177 ms</title></rect>
+<rect x="700.26945" y="32" width="0.38474222" height="15" fill="#64748b"><title>Mixed states · 2.836 ms</title></rect>
+<rect x="700.65419" y="32" width="0.35611004" height="15" fill="#13787e"><title>RUNNING · 2.625 ms</title></rect>
+<rect x="701.0103" y="32" width="0.88421288" height="15" fill="#64748b"><title>Mixed states · 6.518 ms</title></rect>
+<rect x="701.89452" y="32" width="7.286504" height="15" fill="#b56e06"><title>READY · 53.72 ms</title></rect>
+<rect x="709.18102" y="32" width="1.0736887" height="15" fill="#64748b"><title>Mixed states · 7.915 ms</title></rect>
+<rect x="710.25471" y="32" width="0.76748092" height="15" fill="#13787e"><title>RUNNING · 5.658 ms</title></rect>
+<rect x="711.02219" y="32" width="0.57477905" height="15" fill="#64748b"><title>Mixed states · 4.237 ms</title></rect>
+<rect x="711.59697" y="32" width="0.39911605" height="15" fill="#13787e"><title>RUNNING · 2.942 ms</title></rect>
+<rect x="711.99608" y="32" width="2.9253962" height="15" fill="#64748b"><title>Mixed states · 21.57 ms</title></rect>
+<rect x="714.92148" y="32" width="7.7470314" height="15" fill="#13787e"><title>RUNNING · 57.11 ms</title></rect>
+<rect x="722.66851" y="32" width="0.01479083" height="15" fill="#b56e06"><title>READY · 0.109 ms</title></rect>
+<rect x="722.6833" y="32" width="0.28683669" height="15" fill="#13787e"><title>RUNNING · 2.115 ms</title></rect>
+<rect x="722.97014" y="32" width="2.2254541" height="15" fill="#64748b"><title>Mixed states · 16.41 ms</title></rect>
+<rect x="725.19559" y="32" width="0.34224423" height="15" fill="#13787e"><title>RUNNING · 2.523 ms</title></rect>
+<rect x="725.53784" y="32" width="3.2310485" height="15" fill="#64748b"><title>Mixed states · 23.82 ms</title></rect>
+<rect x="728.76889" y="32" width="7.4706715" height="15" fill="#13787e"><title>RUNNING · 55.07 ms</title></rect>
+<rect x="736.23956" y="32" width="1.3380492" height="15" fill="#64748b"><title>Mixed states · 9.864 ms</title></rect>
+<rect x="737.57761" y="32" width="0.29539687" height="15" fill="#13787e"><title>RUNNING · 2.178 ms</title></rect>
+<rect x="737.873" y="32" width="2.2506185" height="15" fill="#64748b"><title>Mixed states · 16.59 ms</title></rect>
+<rect x="740.12362" y="32" width="0.76935541" height="15" fill="#b56e06"><title>READY · 5.672 ms</title></rect>
+<rect x="740.89298" y="32" width="0.58915423" height="15" fill="#64748b"><title>Mixed states · 4.343 ms</title></rect>
+<rect x="741.48213" y="32" width="0.48667113" height="15" fill="#13787e"><title>RUNNING · 3.588 ms</title></rect>
+<rect x="741.9688" y="32" width="0.0080603161" height="15" fill="#b56e06"><title>READY · 0.05942 ms</title></rect>
+<rect x="741.97686" y="32" width="0.32144144" height="15" fill="#13787e"><title>RUNNING · 2.37 ms</title></rect>
+<rect x="742.29831" y="32" width="0.011431685" height="15" fill="#b56e06"><title>READY · 0.08427 ms</title></rect>
+<rect x="742.30974" y="32" width="7.53562" height="15" fill="#13787e"><title>RUNNING · 55.55 ms</title></rect>
+<rect x="749.84536" y="32" width="0.017741117" height="15" fill="#b56e06"><title>READY · 0.1308 ms</title></rect>
+<rect x="749.8631" y="32" width="0.39540917" height="15" fill="#13787e"><title>RUNNING · 2.915 ms</title></rect>
+<rect x="750.25851" y="32" width="0.30569027" height="15" fill="#64748b"><title>Mixed states · 2.254 ms</title></rect>
+<rect x="750.5642" y="32" width="0.38394624" height="15" fill="#13787e"><title>RUNNING · 2.83 ms</title></rect>
+<rect x="750.94814" y="32" width="1.1691384" height="15" fill="#64748b"><title>Mixed states · 8.619 ms</title></rect>
+<rect x="752.11728" y="32" width="0.3436175" height="15" fill="#13787e"><title>RUNNING · 2.533 ms</title></rect>
+<rect x="752.4609" y="32" width="0.0089839789" height="15" fill="#b56e06"><title>READY · 0.06623 ms</title></rect>
+<rect x="752.46988" y="32" width="0.36254172" height="15" fill="#13787e"><title>RUNNING · 2.673 ms</title></rect>
+<rect x="752.83243" y="32" width="0.29113308" height="15" fill="#64748b"><title>Mixed states · 2.146 ms</title></rect>
+<rect x="753.12356" y="32" width="0.58095537" height="15" fill="#13787e"><title>RUNNING · 4.283 ms</title></rect>
+<rect x="753.70451" y="32" width="0.0094077771" height="15" fill="#b56e06"><title>READY · 0.06935 ms</title></rect>
+<rect x="753.71392" y="32" width="0.46399792" height="15" fill="#13787e"><title>RUNNING · 3.421 ms</title></rect>
+<rect x="754.17792" y="32" width="1.888995" height="15" fill="#64748b"><title>Mixed states · 13.93 ms</title></rect>
+<rect x="756.06691" y="32" width="7.7202045" height="15" fill="#13787e"><title>RUNNING · 56.91 ms</title></rect>
+<rect x="763.78712" y="32" width="0.58322106" height="15" fill="#64748b"><title>Mixed states · 4.3 ms</title></rect>
+<rect x="764.37034" y="32" width="0.62402929" height="15" fill="#13787e"><title>RUNNING · 4.6 ms</title></rect>
+<rect x="764.99437" y="32" width="0.28936318" height="15" fill="#64748b"><title>Mixed states · 2.133 ms</title></rect>
+<rect x="765.28373" y="32" width="0.9267394" height="15" fill="#b56e06"><title>READY · 6.832 ms</title></rect>
+<rect x="766.21047" y="32" width="0.37980063" height="15" fill="#13787e"><title>RUNNING · 2.8 ms</title></rect>
+<rect x="766.59027" y="32" width="0.008416198" height="15" fill="#b56e06"><title>READY · 0.06204 ms</title></rect>
+<rect x="766.59869" y="32" width="0.76784223" height="15" fill="#13787e"><title>RUNNING · 5.661 ms</title></rect>
+<rect x="767.36653" y="32" width="0.29204451" height="15" fill="#64748b"><title>Mixed states · 2.153 ms</title></rect>
+<rect x="767.65858" y="32" width="0.28581794" height="15" fill="#13787e"><title>RUNNING · 2.107 ms</title></rect>
+<rect x="767.94439" y="32" width="1.1229702" height="15" fill="#64748b"><title>Mixed states · 8.279 ms</title></rect>
+<rect x="769.06736" y="32" width="0.79549778" height="15" fill="#13787e"><title>RUNNING · 5.864 ms</title></rect>
+<rect x="769.86286" y="32" width="1.0237349" height="15" fill="#64748b"><title>Mixed states · 7.547 ms</title></rect>
+<rect x="770.8866" y="32" width="0.31995" height="15" fill="#13787e"><title>RUNNING · 2.359 ms</title></rect>
+<rect x="771.20655" y="32" width="0.29908744" height="15" fill="#64748b"><title>Mixed states · 2.205 ms</title></rect>
+<rect x="771.50563" y="32" width="5.4010108" height="15" fill="#13787e"><title>RUNNING · 39.82 ms</title></rect>
+<rect x="776.90664" y="32" width="0.012530572" height="15" fill="#b56e06"><title>READY · 0.09238 ms</title></rect>
+<rect x="776.91918" y="32" width="0.28728765" height="15" fill="#13787e"><title>RUNNING · 2.118 ms</title></rect>
+<rect x="777.20646" y="32" width="2.0163667" height="15" fill="#64748b"><title>Mixed states · 14.86 ms</title></rect>
+<rect x="779.22283" y="32" width="0.35951265" height="15" fill="#13787e"><title>RUNNING · 2.65 ms</title></rect>
+<rect x="779.58234" y="32" width="0.29507358" height="15" fill="#64748b"><title>Mixed states · 2.175 ms</title></rect>
+<rect x="779.87742" y="32" width="0.31679732" height="15" fill="#13787e"><title>RUNNING · 2.335 ms</title></rect>
+<rect x="780.19421" y="32" width="0.29630287" height="15" fill="#64748b"><title>Mixed states · 2.184 ms</title></rect>
+<rect x="780.49052" y="32" width="0.33967699" height="15" fill="#13787e"><title>RUNNING · 2.504 ms</title></rect>
+<rect x="780.83019" y="32" width="0.0081295908" height="15" fill="#b56e06"><title>READY · 0.05993 ms</title></rect>
+<rect x="780.83832" y="32" width="1.1001517" height="15" fill="#13787e"><title>RUNNING · 8.11 ms</title></rect>
+<rect x="781.93847" y="32" width="0.87938266" height="15" fill="#64748b"><title>Mixed states · 6.483 ms</title></rect>
+<rect x="782.81786" y="32" width="0.33550013" height="15" fill="#13787e"><title>RUNNING · 2.473 ms</title></rect>
+<rect x="783.15336" y="32" width="7.4850712" height="15" fill="#b56e06"><title>READY · 55.18 ms</title></rect>
+<rect x="790.63843" y="32" width="0.30043762" height="15" fill="#64748b"><title>Mixed states · 2.215 ms</title></rect>
+<rect x="790.93887" y="32" width="0.37037655" height="15" fill="#b56e06"><title>READY · 2.73 ms</title></rect>
+<rect x="791.30924" y="32" width="0.025939983" height="15" fill="#64748b"><title>Mixed states · 0.1912 ms</title></rect>
+<rect x="791.33518" y="32" width="0.36128526" height="15" fill="#13787e"><title>RUNNING · 2.663 ms</title></rect>
+<rect x="791.69647" y="32" width="0.0076636845" height="15" fill="#b56e06"><title>READY · 0.0565 ms</title></rect>
+<rect x="791.70413" y="32" width="0.54525988" height="15" fill="#13787e"><title>RUNNING · 4.02 ms</title></rect>
+<rect x="792.24939" y="32" width="0.0051222535" height="15" fill="#b56e06"><title>READY · 0.03776 ms</title></rect>
+<rect x="792.25451" y="32" width="0.5063044" height="15" fill="#13787e"><title>RUNNING · 3.732 ms</title></rect>
+<rect x="792.76082" y="32" width="0.0056859594" height="15" fill="#b56e06"><title>READY · 0.04192 ms</title></rect>
+<rect x="792.7665" y="32" width="0.4086746" height="15" fill="#13787e"><title>RUNNING · 3.013 ms</title></rect>
+<rect x="793.17518" y="32" width="3.1019639" height="15" fill="#64748b"><title>Mixed states · 22.87 ms</title></rect>
+<rect x="796.27714" y="32" width="0.60478043" height="15" fill="#13787e"><title>RUNNING · 4.458 ms</title></rect>
+<rect x="796.88192" y="32" width="1.1954967" height="15" fill="#64748b"><title>Mixed states · 8.813 ms</title></rect>
+<rect x="798.07742" y="32" width="6.7316041" height="15" fill="#b56e06"><title>READY · 49.63 ms</title></rect>
+<rect x="804.80902" y="32" width="0.02131216" height="15" fill="#64748b"><title>Mixed states · 0.1571 ms</title></rect>
+<rect x="804.83034" y="32" width="43.546908" height="15" fill="#394453"><title>DEAD · 321 ms</title></rect>
+<rect x="848.37724" y="32" width="0.26099858" height="15" fill="#64748b"><title>Mixed states · 1.924 ms</title></rect>
+<text x="4" y="68"><title>cli_high (TID 3)</title>cli_high · 3</text>
+<rect x="591.68504" y="56" width="0.061870465" height="15" fill="#64748b"><title>Mixed states · 0.4561 ms</title></rect>
+<rect x="591.74691" y="56" width="0.37137356" height="15" fill="#6751ae"><title>REPLY · 2.738 ms</title></rect>
+<rect x="592.11828" y="56" width="0.85642285" height="15" fill="#64748b"><title>Mixed states · 6.314 ms</title></rect>
+<rect x="592.97471" y="56" width="0.2911127" height="15" fill="#6751ae"><title>REPLY · 2.146 ms</title></rect>
+<rect x="593.26582" y="56" width="0.0040138581" height="15" fill="#64748b"><title>Mixed states · 0.02959 ms</title></rect>
+<rect x="593.26983" y="56" width="7.3259743" height="15" fill="#6751ae"><title>REPLY · 54.01 ms</title></rect>
+<rect x="600.59581" y="56" width="0.30601491" height="15" fill="#64748b"><title>Mixed states · 2.256 ms</title></rect>
+<rect x="600.90182" y="56" width="0.32237733" height="15" fill="#6751ae"><title>REPLY · 2.377 ms</title></rect>
+<rect x="601.2242" y="56" width="1.3873836" height="15" fill="#64748b"><title>Mixed states · 10.23 ms</title></rect>
+<rect x="602.61158" y="56" width="0.43872488" height="15" fill="#6751ae"><title>REPLY · 3.234 ms</title></rect>
+<rect x="603.05031" y="56" width="0.84612944" height="15" fill="#64748b"><title>Mixed states · 6.238 ms</title></rect>
+<rect x="603.89644" y="56" width="0.30565088" height="15" fill="#6751ae"><title>REPLY · 2.253 ms</title></rect>
+<rect x="604.20209" y="56" width="1.3950473" height="15" fill="#64748b"><title>Mixed states · 10.28 ms</title></rect>
+<rect x="605.59714" y="56" width="0.46666432" height="15" fill="#6751ae"><title>REPLY · 3.44 ms</title></rect>
+<rect x="606.0638" y="56" width="0.5690863" height="15" fill="#64748b"><title>Mixed states · 4.195 ms</title></rect>
+<rect x="606.63289" y="56" width="7.5688107" height="15" fill="#6751ae"><title>REPLY · 55.8 ms</title></rect>
+<rect x="614.2017" y="56" width="0.022849787" height="15" fill="#64748b"><title>Mixed states · 0.1684 ms</title></rect>
+<rect x="614.22455" y="56" width="0.85238454" height="15" fill="#6751ae"><title>REPLY · 6.284 ms</title></rect>
+<rect x="615.07693" y="56" width="0.02293672" height="15" fill="#64748b"><title>Mixed states · 0.1691 ms</title></rect>
+<rect x="615.09987" y="56" width="0.32966204" height="15" fill="#6751ae"><title>REPLY · 2.43 ms</title></rect>
+<rect x="615.42953" y="56" width="1.1349357" height="15" fill="#64748b"><title>Mixed states · 8.367 ms</title></rect>
+<rect x="616.56447" y="56" width="0.31361476" height="15" fill="#6751ae"><title>REPLY · 2.312 ms</title></rect>
+<rect x="616.87808" y="56" width="0.013524868" height="15" fill="#64748b"><title>Mixed states · 0.09971 ms</title></rect>
+<rect x="616.89161" y="56" width="0.49639132" height="15" fill="#6751ae"><title>REPLY · 3.659 ms</title></rect>
+<rect x="617.388" y="56" width="0.019384694" height="15" fill="#64748b"><title>Mixed states · 0.1429 ms</title></rect>
+<rect x="617.40738" y="56" width="1.0295431" height="15" fill="#6751ae"><title>REPLY · 7.59 ms</title></rect>
+<rect x="618.43692" y="56" width="0.59776331" height="15" fill="#64748b"><title>Mixed states · 4.407 ms</title></rect>
+<rect x="619.03469" y="56" width="0.44756624" height="15" fill="#6751ae"><title>REPLY · 3.299 ms</title></rect>
+<rect x="619.48225" y="56" width="0.86765079" height="15" fill="#64748b"><title>Mixed states · 6.396 ms</title></rect>
+<rect x="620.3499" y="56" width="7.3705424" height="15" fill="#6751ae"><title>REPLY · 54.34 ms</title></rect>
+<rect x="627.72045" y="56" width="0.015192894" height="15" fill="#64748b"><title>Mixed states · 0.112 ms</title></rect>
+<rect x="627.73564" y="56" width="0.31404806" height="15" fill="#6751ae"><title>REPLY · 2.315 ms</title></rect>
+<rect x="628.04969" y="56" width="1.9474357" height="15" fill="#64748b"><title>Mixed states · 14.36 ms</title></rect>
+<rect x="629.99712" y="56" width="0.3203575" height="15" fill="#6751ae"><title>REPLY · 2.362 ms</title></rect>
+<rect x="630.31748" y="56" width="0.0066028306" height="15" fill="#64748b"><title>Mixed states · 0.04868 ms</title></rect>
+<rect x="630.32408" y="56" width="0.41060886" height="15" fill="#6751ae"><title>REPLY · 3.027 ms</title></rect>
+<rect x="630.73469" y="56" width="1.4578604" height="15" fill="#64748b"><title>Mixed states · 10.75 ms</title></rect>
+<rect x="632.19255" y="56" width="0.28690868" height="15" fill="#6751ae"><title>REPLY · 2.115 ms</title></rect>
+<rect x="632.47946" y="56" width="0.2836419" height="15" fill="#64748b"><title>Mixed states · 2.091 ms</title></rect>
+<rect x="632.7631" y="56" width="0.28989971" height="15" fill="#6751ae"><title>REPLY · 2.137 ms</title></rect>
+<rect x="633.053" y="56" width="0.29928033" height="15" fill="#64748b"><title>Mixed states · 2.206 ms</title></rect>
+<rect x="633.35228" y="56" width="0.55235306" height="15" fill="#6751ae"><title>REPLY · 4.072 ms</title></rect>
+<rect x="633.90464" y="56" width="0.3089489" height="15" fill="#64748b"><title>Mixed states · 2.278 ms</title></rect>
+<rect x="634.21359" y="56" width="7.0628961" height="15" fill="#6751ae"><title>REPLY · 52.07 ms</title></rect>
+<rect x="641.27648" y="56" width="4.0413534" height="15" fill="#64748b"><title>Mixed states · 29.79 ms</title></rect>
+<rect x="645.31784" y="56" width="0.35715595" height="15" fill="#6751ae"><title>REPLY · 2.633 ms</title></rect>
+<rect x="645.67499" y="56" width="1.1386752" height="15" fill="#64748b"><title>Mixed states · 8.394 ms</title></rect>
+<rect x="646.81367" y="56" width="0.29049466" height="15" fill="#6751ae"><title>REPLY · 2.142 ms</title></rect>
+<rect x="647.10416" y="56" width="0.5617296" height="15" fill="#64748b"><title>Mixed states · 4.141 ms</title></rect>
+<rect x="647.66589" y="56" width="7.1757759" height="15" fill="#6751ae"><title>REPLY · 52.9 ms</title></rect>
+<rect x="654.84167" y="56" width="0.661439" height="15" fill="#64748b"><title>Mixed states · 4.876 ms</title></rect>
+<rect x="655.50311" y="56" width="0.46173495" height="15" fill="#6751ae"><title>REPLY · 3.404 ms</title></rect>
+<rect x="655.96484" y="56" width="0.59099884" height="15" fill="#64748b"><title>Mixed states · 4.357 ms</title></rect>
+<rect x="656.55584" y="56" width="0.39357543" height="15" fill="#6751ae"><title>REPLY · 2.901 ms</title></rect>
+<rect x="656.94942" y="56" width="3.7489734" height="15" fill="#64748b"><title>Mixed states · 27.64 ms</title></rect>
+<rect x="660.69839" y="56" width="7.7473221" height="15" fill="#6751ae"><title>REPLY · 57.11 ms</title></rect>
+<rect x="668.44571" y="56" width="0.58903742" height="15" fill="#64748b"><title>Mixed states · 4.342 ms</title></rect>
+<rect x="669.03475" y="56" width="0.42294926" height="15" fill="#6751ae"><title>REPLY · 3.118 ms</title></rect>
+<rect x="669.4577" y="56" width="0.30691549" height="15" fill="#64748b"><title>Mixed states · 2.263 ms</title></rect>
+<rect x="669.76461" y="56" width="0.73554799" height="15" fill="#6751ae"><title>REPLY · 5.422 ms</title></rect>
+<rect x="670.50016" y="56" width="0.58742101" height="15" fill="#64748b"><title>Mixed states · 4.33 ms</title></rect>
+<rect x="671.08758" y="56" width="0.29638845" height="15" fill="#6751ae"><title>REPLY · 2.185 ms</title></rect>
+<rect x="671.38397" y="56" width="4.7507577" height="15" fill="#64748b"><title>Mixed states · 35.02 ms</title></rect>
+<rect x="676.13473" y="56" width="5.8340226" height="15" fill="#6751ae"><title>REPLY · 43.01 ms</title></rect>
+<rect x="681.96875" y="56" width="5.8515518" height="15" fill="#64748b"><title>Mixed states · 43.14 ms</title></rect>
+<rect x="687.8203" y="56" width="11.151655" height="15" fill="#6751ae"><title>REPLY · 82.21 ms</title></rect>
+<rect x="698.97196" y="56" width="0.022006266" height="15" fill="#64748b"><title>Mixed states · 0.1622 ms</title></rect>
+<rect x="698.99396" y="56" width="0.28979512" height="15" fill="#6751ae"><title>REPLY · 2.136 ms</title></rect>
+<rect x="699.28376" y="56" width="0.30749413" height="15" fill="#64748b"><title>Mixed states · 2.267 ms</title></rect>
+<rect x="699.59125" y="56" width="0.37285822" height="15" fill="#6751ae"><title>REPLY · 2.749 ms</title></rect>
+<rect x="699.96411" y="56" width="0.011994033" height="15" fill="#64748b"><title>Mixed states · 0.08842 ms</title></rect>
+<rect x="699.97611" y="56" width="0.38447599" height="15" fill="#6751ae"><title>REPLY · 2.834 ms</title></rect>
+<rect x="700.36058" y="56" width="0.29478019" height="15" fill="#64748b"><title>Mixed states · 2.173 ms</title></rect>
+<rect x="700.65536" y="56" width="0.35282968" height="15" fill="#6751ae"><title>REPLY · 2.601 ms</title></rect>
+<rect x="701.00819" y="56" width="0.84733971" height="15" fill="#64748b"><title>Mixed states · 6.247 ms</title></rect>
+<rect x="701.85553" y="56" width="7.3419469" height="15" fill="#6751ae"><title>REPLY · 54.12 ms</title></rect>
+<rect x="709.19748" y="56" width="0.3141445" height="15" fill="#64748b"><title>Mixed states · 2.316 ms</title></rect>
+<rect x="709.51162" y="56" width="0.45090908" height="15" fill="#6751ae"><title>REPLY · 3.324 ms</title></rect>
+<rect x="709.96253" y="56" width="0.29315291" height="15" fill="#64748b"><title>Mixed states · 2.161 ms</title></rect>
+<rect x="710.25568" y="56" width="0.76206255" height="15" fill="#6751ae"><title>REPLY · 5.618 ms</title></rect>
+<rect x="711.01775" y="56" width="0.58002763" height="15" fill="#64748b"><title>Mixed states · 4.276 ms</title></rect>
+<rect x="711.59777" y="56" width="0.39741406" height="15" fill="#6751ae"><title>REPLY · 2.93 ms</title></rect>
+<rect x="711.99519" y="56" width="0.0053341526" height="15" fill="#64748b"><title>Mixed states · 0.03932 ms</title></rect>
+<rect x="712.00052" y="56" width="0.41047438" height="15" fill="#6751ae"><title>REPLY · 3.026 ms</title></rect>
+<rect x="712.411" y="56" width="2.5112177" height="15" fill="#64748b"><title>Mixed states · 18.51 ms</title></rect>
+<rect x="714.92221" y="56" width="7.7413849" height="15" fill="#6751ae"><title>REPLY · 57.07 ms</title></rect>
+<rect x="722.6636" y="56" width="2.5327404" height="15" fill="#64748b"><title>Mixed states · 18.67 ms</title></rect>
+<rect x="725.19634" y="56" width="0.33926949" height="15" fill="#6751ae"><title>REPLY · 2.501 ms</title></rect>
+<rect x="725.53561" y="56" width="0.014240707" height="15" fill="#64748b"><title>Mixed states · 0.105 ms</title></rect>
+<rect x="725.54985" y="56" width="0.33385927" height="15" fill="#6751ae"><title>REPLY · 2.461 ms</title></rect>
+<rect x="725.88371" y="56" width="0.020956279" height="15" fill="#64748b"><title>Mixed states · 0.1545 ms</title></rect>
+<rect x="725.90467" y="56" width="0.2915691" height="15" fill="#6751ae"><title>REPLY · 2.149 ms</title></rect>
+<rect x="726.19623" y="56" width="2.5733965" height="15" fill="#64748b"><title>Mixed states · 18.97 ms</title></rect>
+<rect x="728.76963" y="56" width="7.4652206" height="15" fill="#6751ae"><title>REPLY · 55.03 ms</title></rect>
+<rect x="736.23485" y="56" width="0.85565132" height="15" fill="#64748b"><title>Mixed states · 6.308 ms</title></rect>
+<rect x="737.0905" y="56" width="0.47633969" height="15" fill="#6751ae"><title>REPLY · 3.512 ms</title></rect>
+<rect x="737.56684" y="56" width="0.013293952" height="15" fill="#64748b"><title>Mixed states · 0.098 ms</title></rect>
+<rect x="737.58014" y="56" width="0.29173617" height="15" fill="#6751ae"><title>REPLY · 2.151 ms</title></rect>
+<rect x="737.87187" y="56" width="2.2524373" height="15" fill="#64748b"><title>Mixed states · 16.61 ms</title></rect>
+<rect x="740.12431" y="56" width="0.59631398" height="15" fill="#13787e"><title>RUNNING · 4.396 ms</title></rect>
+<rect x="740.72062" y="56" width="1.2578562" height="15" fill="#64748b"><title>Mixed states · 9.273 ms</title></rect>
+<rect x="741.97848" y="56" width="0.31772506" height="15" fill="#6751ae"><title>REPLY · 2.342 ms</title></rect>
+<rect x="742.29621" y="56" width="0.015067928" height="15" fill="#64748b"><title>Mixed states · 0.1111 ms</title></rect>
+<rect x="742.31127" y="56" width="7.5286314" height="15" fill="#6751ae"><title>REPLY · 55.5 ms</title></rect>
+<rect x="749.8399" y="56" width="0.027292877" height="15" fill="#64748b"><title>Mixed states · 0.2012 ms</title></rect>
+<rect x="749.8672" y="56" width="0.38757841" height="15" fill="#6751ae"><title>REPLY · 2.857 ms</title></rect>
+<rect x="750.25478" y="56" width="0.31182176" height="15" fill="#64748b"><title>Mixed states · 2.299 ms</title></rect>
+<rect x="750.5666" y="56" width="0.37843958" height="15" fill="#6751ae"><title>REPLY · 2.79 ms</title></rect>
+<rect x="750.94504" y="56" width="1.1747293" height="15" fill="#64748b"><title>Mixed states · 8.66 ms</title></rect>
+<rect x="752.11977" y="56" width="0.33870307" height="15" fill="#6751ae"><title>REPLY · 2.497 ms</title></rect>
+<rect x="752.45847" y="56" width="0.666765" height="15" fill="#64748b"><title>Mixed states · 4.915 ms</title></rect>
+<rect x="753.12523" y="56" width="0.57647153" height="15" fill="#6751ae"><title>REPLY · 4.25 ms</title></rect>
+<rect x="753.70171" y="56" width="0.01464413" height="15" fill="#64748b"><title>Mixed states · 0.108 ms</title></rect>
+<rect x="753.71635" y="56" width="0.56669293" height="15" fill="#6751ae"><title>REPLY · 4.178 ms</title></rect>
+<rect x="754.28304" y="56" width="0.01873813" height="15" fill="#64748b"><title>Mixed states · 0.1381 ms</title></rect>
+<rect x="754.30178" y="56" width="0.33635588" height="15" fill="#6751ae"><title>REPLY · 2.48 ms</title></rect>
+<rect x="754.63814" y="56" width="1.4296113" height="15" fill="#64748b"><title>Mixed states · 10.54 ms</title></rect>
+<rect x="756.06775" y="56" width="7.7139154" height="15" fill="#6751ae"><title>REPLY · 56.87 ms</title></rect>
+<rect x="763.78166" y="56" width="0.58979265" height="15" fill="#64748b"><title>Mixed states · 4.348 ms</title></rect>
+<rect x="764.37146" y="56" width="0.61954953" height="15" fill="#6751ae"><title>REPLY · 4.567 ms</title></rect>
+<rect x="764.99101" y="56" width="0.29323169" height="15" fill="#64748b"><title>Mixed states · 2.162 ms</title></rect>
+<rect x="765.28424" y="56" width="0.92339248" height="15" fill="#13787e"><title>RUNNING · 6.807 ms</title></rect>
+<rect x="766.20763" y="56" width="0.0073213859" height="15" fill="#306969"><title>SEND · 0.05397 ms</title></rect>
+<rect x="766.21495" y="56" width="0.37204865" height="15" fill="#6751ae"><title>REPLY · 2.743 ms</title></rect>
+<rect x="766.587" y="56" width="0.013269503" height="15" fill="#64748b"><title>Mixed states · 0.09782 ms</title></rect>
+<rect x="766.60027" y="56" width="0.76321577" height="15" fill="#6751ae"><title>REPLY · 5.626 ms</title></rect>
+<rect x="767.36349" y="56" width="1.7046767" height="15" fill="#64748b"><title>Mixed states · 12.57 ms</title></rect>
+<rect x="769.06816" y="56" width="0.79138884" height="15" fill="#6751ae"><title>REPLY · 5.834 ms</title></rect>
+<rect x="769.85955" y="56" width="0.58563616" height="15" fill="#64748b"><title>Mixed states · 4.317 ms</title></rect>
+<rect x="770.44519" y="56" width="0.42919214" height="15" fill="#6751ae"><title>REPLY · 3.164 ms</title></rect>
+<rect x="770.87438" y="56" width="0.01504212" height="15" fill="#64748b"><title>Mixed states · 0.1109 ms</title></rect>
+<rect x="770.88942" y="56" width="0.31500568" height="15" fill="#6751ae"><title>REPLY · 2.322 ms</title></rect>
+<rect x="771.20443" y="56" width="0.30249005" height="15" fill="#64748b"><title>Mixed states · 2.23 ms</title></rect>
+<rect x="771.50692" y="56" width="5.3955734" height="15" fill="#6751ae"><title>REPLY · 39.78 ms</title></rect>
+<rect x="776.90249" y="56" width="2.3264553" height="15" fill="#64748b"><title>Mixed states · 17.15 ms</title></rect>
+<rect x="779.22895" y="56" width="0.35108422" height="15" fill="#6751ae"><title>REPLY · 2.588 ms</title></rect>
+<rect x="779.58003" y="56" width="0.29879812" height="15" fill="#64748b"><title>Mixed states · 2.203 ms</title></rect>
+<rect x="779.87883" y="56" width="0.31310267" height="15" fill="#6751ae"><title>REPLY · 2.308 ms</title></rect>
+<rect x="780.19193" y="56" width="0.3006142" height="15" fill="#64748b"><title>Mixed states · 2.216 ms</title></rect>
+<rect x="780.49255" y="56" width="0.33554767" height="15" fill="#6751ae"><title>REPLY · 2.474 ms</title></rect>
+<rect x="780.82809" y="56" width="0.012192349" height="15" fill="#64748b"><title>Mixed states · 0.08988 ms</title></rect>
+<rect x="780.84029" y="56" width="1.0951802" height="15" fill="#6751ae"><title>REPLY · 8.074 ms</title></rect>
+<rect x="781.93547" y="56" width="0.88446009" height="15" fill="#64748b"><title>Mixed states · 6.52 ms</title></rect>
+<rect x="782.81993" y="56" width="7.8358566" height="15" fill="#6751ae"><title>REPLY · 57.77 ms</title></rect>
+<rect x="790.65578" y="56" width="0.027087769" height="15" fill="#64748b"><title>Mixed states · 0.1997 ms</title></rect>
+<rect x="790.68287" y="56" width="0.63550852" height="15" fill="#6751ae"><title>REPLY · 4.685 ms</title></rect>
+<rect x="791.31838" y="56" width="0.021643592" height="15" fill="#64748b"><title>Mixed states · 0.1596 ms</title></rect>
+<rect x="791.34002" y="56" width="0.35448004" height="15" fill="#6751ae"><title>REPLY · 2.613 ms</title></rect>
+<rect x="791.6945" y="56" width="0.011540351" height="15" fill="#64748b"><title>Mixed states · 0.08508 ms</title></rect>
+<rect x="791.70604" y="56" width="0.54185726" height="15" fill="#6751ae"><title>REPLY · 3.995 ms</title></rect>
+<rect x="792.2479" y="56" width="0.0079597999" height="15" fill="#64748b"><title>Mixed states · 0.05868 ms</title></rect>
+<rect x="792.25586" y="56" width="0.5033283" height="15" fill="#6751ae"><title>REPLY · 3.711 ms</title></rect>
+<rect x="792.75919" y="56" width="0.0086117971" height="15" fill="#64748b"><title>Mixed states · 0.06349 ms</title></rect>
+<rect x="792.7678" y="56" width="0.40510491" height="15" fill="#6751ae"><title>REPLY · 2.986 ms</title></rect>
+<rect x="793.1729" y="56" width="0.84715226" height="15" fill="#64748b"><title>Mixed states · 6.245 ms</title></rect>
+<rect x="794.02006" y="56" width="0.29137078" height="15" fill="#6751ae"><title>REPLY · 2.148 ms</title></rect>
+<rect x="794.31143" y="56" width="1.9664482" height="15" fill="#64748b"><title>Mixed states · 14.5 ms</title></rect>
+<rect x="796.27788" y="56" width="0.59924253" height="15" fill="#6751ae"><title>REPLY · 4.418 ms</title></rect>
+<rect x="796.87712" y="56" width="1.1687947" height="15" fill="#64748b"><title>Mixed states · 8.616 ms</title></rect>
+<rect x="798.04591" y="56" width="50.304487" height="15" fill="#394453"><title>DEAD · 370.8 ms</title></rect>
+<rect x="848.3504" y="56" width="0.019879125" height="15" fill="#64748b"><title>Mixed states · 0.1465 ms</title></rect>
+<text x="4" y="92"><title>mutex_high (TID 4)</title>mutex_high · 4</text>
+<rect x="798.09243" y="80" width="0.00050122289" height="15" fill="#b56e06"><title>READY · 0.003695 ms</title></rect>
+<rect x="798.09293" y="80" width="0.0017644676" height="15" fill="#2e9354"><title>CREATE · 0.01301 ms</title></rect>
+<rect x="798.0947" y="80" width="0.027272502" height="15" fill="#13787e"><title>RUNNING · 0.2011 ms</title></rect>
+<rect x="798.12197" y="80" width="7.1710408" height="15" fill="#8f477c"><title>SEM · 52.87 ms</title></rect>
+<rect x="805.29301" y="80" width="0.003569685" height="15" fill="#b56e06"><title>READY · 0.02632 ms</title></rect>
+<rect x="805.29658" y="80" width="0.031869083" height="15" fill="#13787e"><title>RUNNING · 0.2349 ms</title></rect>
+<rect x="805.32845" y="80" width="40.749008" height="15" fill="#bf3434"><title>MUTEX · 300.4 ms</title></rect>
+<rect x="846.07746" y="80" width="0.010774255" height="15" fill="#b56e06"><title>READY · 0.07943 ms</title></rect>
+<rect x="846.08823" y="80" width="0.032329556" height="15" fill="#13787e"><title>RUNNING · 0.2383 ms</title></rect>
+<rect x="846.12056" y="80" width="0.050847636" height="15" fill="#6751ae"><title>REPLY · 0.3748 ms</title></rect>
+<rect x="846.17141" y="80" width="0.0057321426" height="15" fill="#b56e06"><title>READY · 0.04226 ms</title></rect>
+<rect x="846.17714" y="80" width="0.005957625" height="15" fill="#13787e"><title>RUNNING · 0.04392 ms</title></rect>
+<rect x="846.1831" y="80" width="0.0054414605" height="15" fill="#755142"><title>DESTROY · 0.04011 ms</title></rect>
+<rect x="846.18854" y="80" width="2.1912759" height="15" fill="#394453"><title>DEAD · 16.15 ms</title></rect>
+<rect x="848.37982" y="80" width="0.00087068801" height="15" fill="#b56e06"><title>READY · 0.006419 ms</title></rect>
+<rect x="848.38069" y="80" width="0.00033686525" height="15" fill="#13787e"><title>RUNNING · 0.002483 ms</title></rect>
+<text x="4" y="116"><title>worker_low (TID 5)</title>worker_low · 5</text>
+<rect x="804.85019" y="104" width="0.00084352145" height="15" fill="#b56e06"><title>READY · 0.006218 ms</title></rect>
+<rect x="804.85104" y="104" width="0.40541597" height="15" fill="#2e9354"><title>CREATE · 2.989 ms</title></rect>
+<rect x="805.25645" y="104" width="0.039326301" height="15" fill="#13787e"><title>RUNNING · 0.2899 ms</title></rect>
+<rect x="805.29578" y="104" width="0.032934012" height="15" fill="#b56e06"><title>READY · 0.2428 ms</title></rect>
+<rect x="805.32871" y="104" width="0.055475459" height="15" fill="#13787e"><title>RUNNING · 0.409 ms</title></rect>
+<rect x="805.38419" y="104" width="0.0063759899" height="15" fill="#b56e06"><title>READY · 0.047 ms</title></rect>
+<rect x="805.39057" y="104" width="13.42121" height="15" fill="#13787e"><title>RUNNING · 98.94 ms</title></rect>
+<rect x="818.81178" y="104" width="0.03720731" height="15" fill="#b56e06"><title>READY · 0.2743 ms</title></rect>
+<rect x="818.84898" y="104" width="27.23698" height="15" fill="#13787e"><title>RUNNING · 200.8 ms</title></rect>
+<rect x="846.08596" y="104" width="2.1220433" height="15" fill="#b56e06"><title>READY · 15.64 ms</title></rect>
+<rect x="848.20801" y="104" width="0.041032361" height="15" fill="#13787e"><title>RUNNING · 0.3025 ms</title></rect>
+<rect x="848.24904" y="104" width="0.0061165493" height="15" fill="#b56e06"><title>READY · 0.04509 ms</title></rect>
+<rect x="848.25516" y="104" width="0.0021271411" height="15" fill="#13787e"><title>RUNNING · 0.01568 ms</title></rect>
+<rect x="848.25728" y="104" width="0.026692496" height="15" fill="#6751ae"><title>REPLY · 0.1968 ms</title></rect>
+<rect x="848.28398" y="104" width="0.28114801" height="15" fill="#b56e06"><title>READY · 2.073 ms</title></rect>
+<rect x="848.56512" y="104" width="0.0076691178" height="15" fill="#13787e"><title>RUNNING · 0.05654 ms</title></rect>
+<rect x="848.57279" y="104" width="0.0088196213" height="15" fill="#755142"><title>DESTROY · 0.06502 ms</title></rect>
+<rect x="848.58161" y="104" width="0.12549181" height="15" fill="#394453"><title>DEAD · 0.9251 ms</title></rect>
+<rect x="848.7071" y="104" width="0.1031351" height="15" fill="#b56e06"><title>READY · 0.7603 ms</title></rect>
+<rect x="848.81024" y="104" width="0.00083808814" height="15" fill="#13787e"><title>RUNNING · 0.006178 ms</title></rect>
+<text x="4" y="140"><title>poller (TID 6)</title>poller · 6</text>
+<rect x="848.30157" y="128" width="0.00050529788" height="15" fill="#b56e06"><title>READY · 0.003725 ms</title></rect>
+<rect x="848.30207" y="128" width="0.27993502" height="15" fill="#2e9354"><title>CREATE · 2.064 ms</title></rect>
+<rect x="848.58201" y="128" width="0.045588192" height="15" fill="#13787e"><title>RUNNING · 0.3361 ms</title></rect>
+<rect x="848.62759" y="128" width="0.087943564" height="15" fill="#b56e06"><title>READY · 0.6483 ms</title></rect>
+<rect x="848.71554" y="128" width="0.012184199" height="15" fill="#13787e"><title>RUNNING · 0.08982 ms</title></rect>
+<rect x="848.72772" y="128" width="0.084138888" height="15" fill="#b56e06"><title>READY · 0.6203 ms</title></rect>
+<rect x="848.81186" y="128" width="0.082737094" height="15" fill="#64748b"><title>Mixed states · 0.6099 ms</title></rect>
+<rect x="848.8946" y="128" width="0.17633402" height="15" fill="#13787e"><title>RUNNING · 1.3 ms</title></rect>
+<rect x="849.07093" y="128" width="0.091045984" height="15" fill="#64748b"><title>Mixed states · 0.6712 ms</title></rect>
+<rect x="849.16198" y="128" width="0.13975833" height="15" fill="#b56e06"><title>READY · 1.03 ms</title></rect>
+<rect x="849.30174" y="128" width="0.054225797" height="15" fill="#64748b"><title>Mixed states · 0.3998 ms</title></rect>
+<rect x="849.35596" y="128" width="0.11617233" height="15" fill="#13787e"><title>RUNNING · 0.8564 ms</title></rect>
+<rect x="849.47213" y="128" width="0.062067422" height="15" fill="#64748b"><title>Mixed states · 0.4576 ms</title></rect>
+<rect x="849.5342" y="128" width="0.1404959" height="15" fill="#13787e"><title>RUNNING · 1.036 ms</title></rect>
+<rect x="849.6747" y="128" width="0.012601205" height="15" fill="#64748b"><title>Mixed states · 0.0929 ms</title></rect>
+<rect x="849.6873" y="128" width="0.084417345" height="15" fill="#b56e06"><title>READY · 0.6223 ms</title></rect>
+<rect x="849.77172" y="128" width="0.012794088" height="15" fill="#64748b"><title>Mixed states · 0.09432 ms</title></rect>
+<rect x="849.78451" y="128" width="0.091108467" height="15" fill="#13787e"><title>RUNNING · 0.6717 ms</title></rect>
+<rect x="849.87562" y="128" width="0.0054604771" height="15" fill="#b56e06"><title>READY · 0.04025 ms</title></rect>
+<rect x="849.88108" y="128" width="0.058285838" height="15" fill="#13787e"><title>RUNNING · 0.4297 ms</title></rect>
+<rect x="849.93937" y="128" width="0.030361339" height="15" fill="#64748b"><title>Mixed states · 0.2238 ms</title></rect>
+<rect x="849.96973" y="128" width="0.13893382" height="15" fill="#13787e"><title>RUNNING · 1.024 ms</title></rect>
+<rect x="850.10866" y="128" width="0.021217077" height="15" fill="#64748b"><title>Mixed states · 0.1564 ms</title></rect>
+<rect x="850.12988" y="128" width="0.078473304" height="15" fill="#b56e06"><title>READY · 0.5785 ms</title></rect>
+<rect x="850.20835" y="128" width="0.011082595" height="15" fill="#64748b"><title>Mixed states · 0.0817 ms</title></rect>
+<rect x="850.21943" y="128" width="0.06427878" height="15" fill="#13787e"><title>RUNNING · 0.4739 ms</title></rect>
+<rect x="850.28371" y="128" width="0.0055216018" height="15" fill="#b56e06"><title>READY · 0.04071 ms</title></rect>
+<rect x="850.28923" y="128" width="0.087446416" height="15" fill="#13787e"><title>RUNNING · 0.6447 ms</title></rect>
+<rect x="850.37668" y="128" width="0.028439305" height="15" fill="#64748b"><title>Mixed states · 0.2097 ms</title></rect>
+<rect x="850.40512" y="128" width="0.14069829" height="15" fill="#13787e"><title>RUNNING · 1.037 ms</title></rect>
+<rect x="850.54582" y="128" width="0.01194785" height="15" fill="#64748b"><title>Mixed states · 0.08808 ms</title></rect>
+<rect x="850.55777" y="128" width="0.065816407" height="15" fill="#b56e06"><title>READY · 0.4852 ms</title></rect>
+<rect x="850.62358" y="128" width="0.06930595" height="15" fill="#64748b"><title>Mixed states · 0.5109 ms</title></rect>
+<rect x="850.69289" y="128" width="0.093131017" height="15" fill="#13787e"><title>RUNNING · 0.6866 ms</title></rect>
+<rect x="850.78602" y="128" width="0.025858483" height="15" fill="#64748b"><title>Mixed states · 0.1906 ms</title></rect>
+<rect x="850.81188" y="128" width="0.1426081" height="15" fill="#13787e"><title>RUNNING · 1.051 ms</title></rect>
+<rect x="850.95449" y="128" width="0.012673197" height="15" fill="#64748b"><title>Mixed states · 0.09343 ms</title></rect>
+<rect x="850.96716" y="128" width="0.059968806" height="15" fill="#b56e06"><title>READY · 0.4421 ms</title></rect>
+<rect x="851.02713" y="128" width="0.010188816" height="15" fill="#64748b"><title>Mixed states · 0.07511 ms</title></rect>
+<rect x="851.03732" y="128" width="0.05817853" height="15" fill="#13787e"><title>RUNNING · 0.4289 ms</title></rect>
+<rect x="851.09549" y="128" width="0.0042502071" height="15" fill="#b56e06"><title>READY · 0.03133 ms</title></rect>
+<rect x="851.09975" y="128" width="0.09113835" height="15" fill="#13787e"><title>RUNNING · 0.6719 ms</title></rect>
+<rect x="851.19088" y="128" width="0.016696563" height="15" fill="#64748b"><title>Mixed states · 0.1231 ms</title></rect>
+<rect x="851.20758" y="128" width="7.1328772" height="15" fill="#b56e06"><title>READY · 52.58 ms</title></rect>
+<rect x="858.34046" y="128" width="0.023462393" height="15" fill="#64748b"><title>Mixed states · 0.173 ms</title></rect>
+<rect x="858.36392" y="128" width="0.15421365" height="15" fill="#13787e"><title>RUNNING · 1.137 ms</title></rect>
+<rect x="858.51813" y="128" width="0.034216273" height="15" fill="#64748b"><title>Mixed states · 0.2522 ms</title></rect>
+<rect x="858.55235" y="128" width="0.16240165" height="15" fill="#b56e06"><title>READY · 1.197 ms</title></rect>
+<rect x="858.71475" y="128" width="0.048804712" height="15" fill="#64748b"><title>Mixed states · 0.3598 ms</title></rect>
+<rect x="858.76356" y="128" width="0.14118729" height="15" fill="#13787e"><title>RUNNING · 1.041 ms</title></rect>
+<rect x="858.90474" y="128" width="0.022167907" height="15" fill="#64748b"><title>Mixed states · 0.1634 ms</title></rect>
+<rect x="858.92691" y="128" width="0.15558828" height="15" fill="#13787e"><title>RUNNING · 1.147 ms</title></rect>
+<rect x="859.0825" y="128" width="0.013321119" height="15" fill="#64748b"><title>Mixed states · 0.0982 ms</title></rect>
+<rect x="859.09582" y="128" width="0.077997889" height="15" fill="#b56e06"><title>READY · 0.575 ms</title></rect>
+<rect x="859.17382" y="128" width="0.011343394" height="15" fill="#64748b"><title>Mixed states · 0.08362 ms</title></rect>
+<rect x="859.18516" y="128" width="0.060484971" height="15" fill="#13787e"><title>RUNNING · 0.4459 ms</title></rect>
+<rect x="859.24565" y="128" width="0.01146836" height="15" fill="#b56e06"><title>READY · 0.08454 ms</title></rect>
+<rect x="859.25712" y="128" width="0.10198595" height="15" fill="#13787e"><title>RUNNING · 0.7518 ms</title></rect>
+<rect x="859.3591" y="128" width="0.027227677" height="15" fill="#64748b"><title>Mixed states · 0.2007 ms</title></rect>
+<rect x="859.38633" y="128" width="0.14351003" height="15" fill="#13787e"><title>RUNNING · 1.058 ms</title></rect>
+<rect x="859.52984" y="128" width="0.012267057" height="15" fill="#64748b"><title>Mixed states · 0.09043 ms</title></rect>
+<rect x="859.54211" y="128" width="0.081223917" height="15" fill="#b56e06"><title>READY · 0.5988 ms</title></rect>
+<rect x="859.62333" y="128" width="0.031536292" height="15" fill="#64748b"><title>Mixed states · 0.2325 ms</title></rect>
+<rect x="859.65487" y="128" width="0.1377317" height="15" fill="#13787e"><title>RUNNING · 1.015 ms</title></rect>
+<rect x="859.7926" y="128" width="0.023442018" height="15" fill="#64748b"><title>Mixed states · 0.1728 ms</title></rect>
+<rect x="859.81604" y="128" width="0.14160294" height="15" fill="#13787e"><title>RUNNING · 1.044 ms</title></rect>
+<rect x="859.95764" y="128" width="0.012136657" height="15" fill="#64748b"><title>Mixed states · 0.08947 ms</title></rect>
+<rect x="859.96978" y="128" width="0.072381204" height="15" fill="#b56e06"><title>READY · 0.5336 ms</title></rect>
+<rect x="860.04216" y="128" width="0.027852508" height="15" fill="#64748b"><title>Mixed states · 0.2053 ms</title></rect>
+<rect x="860.07001" y="128" width="0.14411584" height="15" fill="#13787e"><title>RUNNING · 1.062 ms</title></rect>
+<rect x="860.21413" y="128" width="0.02248983" height="15" fill="#64748b"><title>Mixed states · 0.1658 ms</title></rect>
+<rect x="860.23662" y="128" width="0.14204847" height="15" fill="#13787e"><title>RUNNING · 1.047 ms</title></rect>
+<rect x="860.37867" y="128" width="0.011786209" height="15" fill="#64748b"><title>Mixed states · 0.08689 ms</title></rect>
+<rect x="860.39045" y="128" width="0.093653973" height="15" fill="#b56e06"><title>READY · 0.6904 ms</title></rect>
+<rect x="860.48411" y="128" width="0.011507752" height="15" fill="#64748b"><title>Mixed states · 0.08484 ms</title></rect>
+<rect x="860.49562" y="128" width="0.14187053" height="15" fill="#13787e"><title>RUNNING · 1.046 ms</title></rect>
+<rect x="860.63749" y="128" width="0.019740575" height="15" fill="#64748b"><title>Mixed states · 0.1455 ms</title></rect>
+<rect x="860.65723" y="128" width="0.12254288" height="15" fill="#13787e"><title>RUNNING · 0.9034 ms</title></rect>
+<rect x="860.77977" y="128" width="0.016486022" height="15" fill="#b56e06"><title>READY · 0.1215 ms</title></rect>
+<rect x="860.79626" y="128" width="0.15638154" height="15" fill="#13787e"><title>RUNNING · 1.153 ms</title></rect>
+<rect x="860.95264" y="128" width="0.035960366" height="15" fill="#64748b"><title>Mixed states · 0.2651 ms</title></rect>
+<rect x="860.9886" y="128" width="0.33538467" height="15" fill="#b56e06"><title>READY · 2.472 ms</title></rect>
+<rect x="861.32398" y="128" width="0.020628922" height="15" fill="#64748b"><title>Mixed states · 0.1521 ms</title></rect>
+<rect x="861.34461" y="128" width="0.065627599" height="15" fill="#13787e"><title>RUNNING · 0.4838 ms</title></rect>
+<rect x="861.41024" y="128" width="0.0086688469" height="15" fill="#b56e06"><title>READY · 0.06391 ms</title></rect>
+<rect x="861.41891" y="128" width="0.169105" height="15" fill="#13787e"><title>RUNNING · 1.247 ms</title></rect>
+<rect x="861.58801" y="128" width="0.095779756" height="15" fill="#64748b"><title>Mixed states · 0.7061 ms</title></rect>
+<rect x="861.68379" y="128" width="0.18293821" height="15" fill="#13787e"><title>RUNNING · 1.349 ms</title></rect>
+<rect x="861.86673" y="128" width="0.023727267" height="15" fill="#64748b"><title>Mixed states · 0.1749 ms</title></rect>
+<rect x="861.89046" y="128" width="0.13360103" height="15" fill="#b56e06"><title>READY · 0.9849 ms</title></rect>
+<rect x="862.02406" y="128" width="0.092517053" height="15" fill="#64748b"><title>Mixed states · 0.682 ms</title></rect>
+<rect x="862.11658" y="128" width="0.1014956" height="15" fill="#13787e"><title>RUNNING · 0.7482 ms</title></rect>
+<rect x="862.21807" y="128" width="0.056086706" height="15" fill="#b56e06"><title>READY · 0.4135 ms</title></rect>
+<rect x="862.27416" y="128" width="0.097496682" height="15" fill="#13787e"><title>RUNNING · 0.7187 ms</title></rect>
+<rect x="862.37165" y="128" width="0.037082344" height="15" fill="#64748b"><title>Mixed states · 0.2734 ms</title></rect>
+<rect x="862.40874" y="128" width="0.0811886" height="15" fill="#13787e"><title>RUNNING · 0.5985 ms</title></rect>
+<rect x="862.48993" y="128" width="0.0061613741" height="15" fill="#b56e06"><title>READY · 0.04542 ms</title></rect>
+<rect x="862.49609" y="128" width="0.15627831" height="15" fill="#13787e"><title>RUNNING · 1.152 ms</title></rect>
+<rect x="862.65236" y="128" width="0.055791949" height="15" fill="#64748b"><title>Mixed states · 0.4113 ms</title></rect>
+<rect x="862.70816" y="128" width="0.093033217" height="15" fill="#b56e06"><title>READY · 0.6858 ms</title></rect>
+<rect x="862.80119" y="128" width="0.012211365" height="15" fill="#64748b"><title>Mixed states · 0.09002 ms</title></rect>
+<rect x="862.8134" y="128" width="0.078897102" height="15" fill="#13787e"><title>RUNNING · 0.5816 ms</title></rect>
+<rect x="862.8923" y="128" width="0.0054319522" height="15" fill="#b56e06"><title>READY · 0.04004 ms</title></rect>
+<rect x="862.89773" y="128" width="0.070935944" height="15" fill="#13787e"><title>RUNNING · 0.5229 ms</title></rect>
+<rect x="862.96867" y="128" width="0.036616438" height="15" fill="#64748b"><title>Mixed states · 0.2699 ms</title></rect>
+<rect x="863.00528" y="128" width="0.15071052" height="15" fill="#13787e"><title>RUNNING · 1.111 ms</title></rect>
+<rect x="863.15599" y="128" width="0.012893246" height="15" fill="#64748b"><title>Mixed states · 0.09505 ms</title></rect>
+<rect x="863.16889" y="128" width="0.071233417" height="15" fill="#b56e06"><title>READY · 0.5251 ms</title></rect>
+<rect x="863.24012" y="128" width="0.01077833" height="15" fill="#64748b"><title>Mixed states · 0.07946 ms</title></rect>
+<rect x="863.2509" y="128" width="0.057817215" height="15" fill="#13787e"><title>RUNNING · 0.4262 ms</title></rect>
+<rect x="863.30872" y="128" width="0.0047269801" height="15" fill="#b56e06"><title>READY · 0.03485 ms</title></rect>
+<rect x="863.31344" y="128" width="0.090502653" height="15" fill="#13787e"><title>RUNNING · 0.6672 ms</title></rect>
+<rect x="863.40395" y="128" width="0.034119832" height="15" fill="#64748b"><title>Mixed states · 0.2515 ms</title></rect>
+<rect x="863.43807" y="128" width="0.14349645" height="15" fill="#13787e"><title>RUNNING · 1.058 ms</title></rect>
+<rect x="863.58156" y="128" width="0.012339048" height="15" fill="#64748b"><title>Mixed states · 0.09096 ms</title></rect>
+<rect x="863.5939" y="128" width="0.065370875" height="15" fill="#b56e06"><title>READY · 0.4819 ms</title></rect>
+<rect x="863.65927" y="128" width="0.059660466" height="15" fill="#64748b"><title>Mixed states · 0.4398 ms</title></rect>
+<rect x="863.71893" y="128" width="0.10165588" height="15" fill="#13787e"><title>RUNNING · 0.7494 ms</title></rect>
+<rect x="863.82059" y="128" width="0.030673754" height="15" fill="#64748b"><title>Mixed states · 0.2261 ms</title></rect>
+<rect x="863.85126" y="128" width="0.14367846" height="15" fill="#13787e"><title>RUNNING · 1.059 ms</title></rect>
+<rect x="863.99494" y="128" width="0.012254832" height="15" fill="#64748b"><title>Mixed states · 0.09034 ms</title></rect>
+<rect x="864.00719" y="128" width="0.069282859" height="15" fill="#b56e06"><title>READY · 0.5108 ms</title></rect>
+<rect x="864.07648" y="128" width="0.048792487" height="15" fill="#64748b"><title>Mixed states · 0.3597 ms</title></rect>
+<rect x="864.12527" y="128" width="0.11646844" height="15" fill="#13787e"><title>RUNNING · 0.8586 ms</title></rect>
+<rect x="864.24174" y="128" width="0.022712596" height="15" fill="#64748b"><title>Mixed states · 0.1674 ms</title></rect>
+<rect x="864.26445" y="128" width="0.14282272" height="15" fill="#13787e"><title>RUNNING · 1.053 ms</title></rect>
+<rect x="864.40727" y="128" width="0.012401531" height="15" fill="#64748b"><title>Mixed states · 0.09142 ms</title></rect>
+<rect x="864.41968" y="128" width="0.059246176" height="15" fill="#b56e06"><title>READY · 0.4368 ms</title></rect>
+<rect x="864.47892" y="128" width="0.052659645" height="15" fill="#64748b"><title>Mixed states · 0.3882 ms</title></rect>
+<rect x="864.53158" y="128" width="0.11701449" height="15" fill="#13787e"><title>RUNNING · 0.8626 ms</title></rect>
+<rect x="864.6486" y="128" width="0.025957641" height="15" fill="#64748b"><title>Mixed states · 0.1914 ms</title></rect>
+<rect x="864.67455" y="128" width="0.15137611" height="15" fill="#13787e"><title>RUNNING · 1.116 ms</title></rect>
+<rect x="864.82593" y="128" width="0.012341765" height="15" fill="#64748b"><title>Mixed states · 0.09098 ms</title></rect>
+<rect x="864.83827" y="128" width="0.059167393" height="15" fill="#b56e06"><title>READY · 0.4362 ms</title></rect>
+<rect x="864.89744" y="128" width="0.041890824" height="15" fill="#64748b"><title>Mixed states · 0.3088 ms</title></rect>
+<rect x="864.93933" y="128" width="0.12257005" height="15" fill="#13787e"><title>RUNNING · 0.9036 ms</title></rect>
+<rect x="865.0619" y="128" width="0.025433326" height="15" fill="#64748b"><title>Mixed states · 0.1875 ms</title></rect>
+<rect x="865.08733" y="128" width="6.7582776" height="15" fill="#13787e"><title>RUNNING · 49.82 ms</title></rect>
+<rect x="871.84561" y="128" width="0.017188278" height="15" fill="#b56e06"><title>READY · 0.1267 ms</title></rect>
+<rect x="871.8628" y="128" width="0.070247271" height="15" fill="#13787e"><title>RUNNING · 0.5179 ms</title></rect>
+<rect x="871.93305" y="128" width="0.052856603" height="15" fill="#64748b"><title>Mixed states · 0.3897 ms</title></rect>
+<rect x="871.9859" y="128" width="0.18132044" height="15" fill="#b56e06"><title>READY · 1.337 ms</title></rect>
+<rect x="872.16722" y="128" width="0.025796" height="15" fill="#64748b"><title>Mixed states · 0.1902 ms</title></rect>
+<rect x="872.19302" y="128" width="0.070403479" height="15" fill="#13787e"><title>RUNNING · 0.519 ms</title></rect>
+<rect x="872.26342" y="128" width="0.0119071" height="15" fill="#b56e06"><title>READY · 0.08778 ms</title></rect>
+<rect x="872.27533" y="128" width="0.086017455" height="15" fill="#13787e"><title>RUNNING · 0.6341 ms</title></rect>
+<rect x="872.36135" y="128" width="0.036797095" height="15" fill="#64748b"><title>Mixed states · 0.2713 ms</title></rect>
+<rect x="872.39814" y="128" width="0.1312715" height="15" fill="#13787e"><title>RUNNING · 0.9677 ms</title></rect>
+<rect x="872.52942" y="128" width="0.065950881" height="15" fill="#64748b"><title>Mixed states · 0.4862 ms</title></rect>
+<rect x="872.59537" y="128" width="0.076613753" height="15" fill="#b56e06"><title>READY · 0.5648 ms</title></rect>
+<rect x="872.67198" y="128" width="0.011511827" height="15" fill="#64748b"><title>Mixed states · 0.08487 ms</title></rect>
+<rect x="872.68349" y="128" width="0.11942824" height="15" fill="#13787e"><title>RUNNING · 0.8804 ms</title></rect>
+<rect x="872.80292" y="128" width="0.05720461" height="15" fill="#64748b"><title>Mixed states · 0.4217 ms</title></rect>
+<rect x="872.86013" y="128" width="0.07617773" height="15" fill="#13787e"><title>RUNNING · 0.5616 ms</title></rect>
+<rect x="872.9363" y="128" width="0.034228498" height="15" fill="#b56e06"><title>READY · 0.2523 ms</title></rect>
+<rect x="872.97053" y="128" width="0.080233696" height="15" fill="#13787e"><title>RUNNING · 0.5915 ms</title></rect>
+<rect x="873.05076" y="128" width="0.021765842" height="15" fill="#64748b"><title>Mixed states · 0.1605 ms</title></rect>
+<rect x="873.07253" y="128" width="0.075965831" height="15" fill="#b56e06"><title>READY · 0.56 ms</title></rect>
+<rect x="873.1485" y="128" width="0.11807263" height="15" fill="#64748b"><title>Mixed states · 0.8704 ms</title></rect>
+<rect x="873.26657" y="128" width="0.26817734" height="15" fill="#b56e06"><title>READY · 1.977 ms</title></rect>
+<rect x="873.53475" y="128" width="0.0011803867" height="15" fill="#13787e"><title>RUNNING · 0.008702 ms</title></rect>
+</svg></div></figure></section>
+<section><h2>IPC reply latency</h2><div class="scroll"><table><thead><tr><th scope="col">Receiver</th><th scope="col" class="number">Pairs</th><th scope="col" class="number">Unpaired sends</th><th scope="col" class="number">Unpaired replies</th><th scope="col" class="number">Median (ms)</th><th scope="col" class="number">Mean (ms)</th><th scope="col" class="number">p95 (ms)</th><th scope="col" class="number">Max (ms)</th></tr></thead><tbody>
+<tr><th scope="row">system/bin/demo_bad (PID 335888)</th><td class="number">301</td><td class="number">0</td><td class="number">60</td><td class="number">2.047</td><td class="number">4.942</td><td class="number">8.100</td><td class="number">82.218</td></tr>
+</tbody></table></div><div class="histograms"><figure><h4>system/bin/demo_bad (PID 335888)</h4><svg class="histogram" role="img" viewBox="0 0 400 157"><title>IPC reply latency histogram</title><text x="4" y="15">Pairs</text><text x="38" y="30" text-anchor="end">286</text><path class="gridline" d="M42 26V114H384" fill="none"/><rect x="44" y="26.000" width="30" height="88.000" fill="#13787e"><title>0–8.222 ms · 286 pairs</title></rect><rect x="78" y="114.000" width="30" height="0.000" fill="#13787e"><title>8.222–16.44 ms · 0 pairs</title></rect><rect x="112" y="114.000" width="30" height="0.000" fill="#13787e"><title>16.44–24.67 ms · 0 pairs</title></rect><rect x="146" y="114.000" width="30" height="0.000" fill="#13787e"><title>24.67–32.89 ms · 0 pairs</title></rect><rect x="180" y="113.692" width="30" height="0.308" fill="#13787e"><title>32.89–41.11 ms · 1 pair</title></rect><rect x="214" y="113.692" width="30" height="0.308" fill="#13787e"><title>41.11–49.33 ms · 1 pair</title></rect><rect x="248" y="110.615" width="30" height="3.385" fill="#13787e"><title>49.33–57.55 ms · 11 pairs</title></rect><rect x="282" y="113.692" width="30" height="0.308" fill="#13787e"><title>57.55–65.77 ms · 1 pair</title></rect><rect x="316" y="114.000" width="30" height="0.000" fill="#13787e"><title>65.77–74 ms · 0 pairs</title></rect><rect x="350" y="113.692" width="30" height="0.308" fill="#13787e"><title>74–82.22 ms · 1 pair</title></rect><text x="42" y="132">0</text><text x="384" y="132" text-anchor="end">82.22</text><text x="213" y="151" text-anchor="middle">Reply latency (ms)</text></svg></figure></div></section>
+</main>
+</body>
+</html>
