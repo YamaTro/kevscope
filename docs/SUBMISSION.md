@@ -1,4 +1,4 @@
-> DRAFT — demo video link to be added after T-06
+> Demo video: https://www.youtube.com/watch?v=ZrHZ0PRjzxw (2:16, unlisted)
 
 # kevscope
 
