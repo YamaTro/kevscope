@@ -1,4 +1,4 @@
-> Demo video: https://www.youtube.com/watch?v=ZrHZ0PRjzxw (2:16, unlisted)
+> Demo video: https://www.youtube.com/watch?v=ZrHZ0PRjzxw (2:16, public)
 
 # kevscope
 
