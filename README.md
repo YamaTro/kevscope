@@ -4,6 +4,8 @@ kevscope — a host-side kernel-trace analyser and anomaly diagnoser for QNX 8.0
 
 Python 3.10+ · stdlib only · QNX SDP 8.0 · Apache-2.0
 
+Demo video (2:16): https://www.youtube.com/watch?v=ZrHZ0PRjzxw
+
 ## What it does
 
 kevscope reads `traceprinter` text dumps from QNX kernel captures. It shows
